@@ -37,7 +37,7 @@ test('month investigation isolates amber and green and reports complete colour r
   assert.match(green,/3 Green months · January 2026–March 2026/);
 });
 
-test('colour shares use every eligible monthly cell and retain the original average',()=>{
+test('colour shares use every eligible monthly cell and summarize selected indicators',()=>{
   const series=[aggregatePressureMonth([{tone:'red',score:100},{tone:'yellow',score:25},{tone:'green',score:0},{tone:'green',score:0},null])];
   const props={series,periods:[{year:2026,monthIndex:0}],selectedIndex:0,esc:String,metric:'colors'};
   const before=structuredClone(series);
@@ -45,9 +45,16 @@ test('colour shares use every eligible monthly cell and retain the original aver
   assert.match(green,/Green 2 \/ 4 \(50.0%\)/);
   assert.match(green,/pressure-color-green" style="height:50%"/);
   assert.doesNotMatch(green,/pressure-color-segment pressure-color-red/);
-  assert.match(green,/<strong>31.3%<\/strong>/);
+  assert.match(green,/<strong>50.0%<\/strong>/);
+  const alerts=pressureGraphRow({...props,colors:['red','yellow']});
+  assert.match(alerts,/<strong>50.0%<\/strong>/);
+  assert.match(alerts,/Red 1 \/ 4 \(25.0%\).*Amber 1 \/ 4 \(25.0%\)/);
+  const average=pressureGraphRow({...props,metric:'pressure',colors:[]});
+  assert.match(average,/<strong>31.3%<\/strong>/);
+  
   const all=pressureGraphRow({...props,colors:['red','yellow','green']});
   assert.match(all,/Red 1 \/ 4 \(25.0%\).*Amber 1 \/ 4 \(25.0%\).*Green 2 \/ 4 \(50.0%\)/);
+  assert.match(all,/<strong>100.0%<\/strong>/);
   assert.equal((all.match(/pressure-color-segment/g)||[]).length,3);
   assert.match(all,/1 missing/);
   assert.deepEqual(series,before);
@@ -58,6 +65,10 @@ test('colour shares use every eligible monthly cell and retain the original aver
 
 test('independent colour checkboxes switch the graph and can return to the average',()=>{
   const {host,chart,change,action}=setup();
+  assert.match(host.innerHTML,/data-chart-pressure-color="red" checked/);
+  assert.match(host.innerHTML,/data-chart-pressure-color="yellow" checked/);
+  assert.equal((host.innerHTML.match(/pressure-color-segment/g)||[]).length,120);
+  
   const toggle=(tone,checked)=>chart.handleChange({target:{dataset:{chartPressureColor:tone},checked,matches:s=>s==='[data-chart-pressure-color]'}});
   toggle('green',true);
   assert.match(host.innerHTML,/data-chart-pressure-color="green" checked/);

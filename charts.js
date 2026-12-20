@@ -13,8 +13,8 @@ import {buildCompanyReport,renderCompanyReport} from './company-report.js';
 const names=['January','February','March','April','May','June','July','August','September','October','November','December'];
 export function createChartWorkspace({db,root,modal,closeDialog,go,notify,visible,esc,persist=()=>true,canVerifyTimeline=()=>false,startTutorial=()=>{}}) {
   let job=null,rows=[],dayMode=false,personGroup='staff',sortMode='whole',referencePerson=null,comparisons=new Map();
-  let pressureView='overview',pressureMetric='pressure',pressureFilter='red',pressureSearch='';
-  const pressureColors=new Set();
+  let pressureView='overview',pressureMetric='colors',pressureFilter='red',pressureSearch='';
+  const pressureColors=new Set(['red','yellow']);
   const review={color:'all',annual:'all',letters:'all',display:'highlight',emphasis:'normal',group:'none'};
   let selectedPressureKey=null,timelineCenterYear=null,personMonthRows=[],pressureSeries=[],pressurePeriods=[];
   const selectedReviewYear=()=>job&&globalThis.location?.pathname?.endsWith('/results')&&selectedPressureKey?Number(selectedPressureKey.split('-')[0]):new Date().getFullYear();
@@ -31,7 +31,7 @@ export function createChartWorkspace({db,root,modal,closeDialog,go,notify,visibl
   }
   const pair=year=>`${year.ess.raw}/${year.py.raw}`;
   function render(record){
-    if(job?.id!==record.id){dayMode=false;sortMode=record.CompatibilitySort||'whole';pressureView='overview';pressureMetric='pressure';pressureColors.clear();Object.assign(review,{color:'all',annual:'all',letters:'all',display:'highlight',emphasis:'normal',group:'none'});pressureFilter='red';pressureSearch='';selectedPressureKey=null;timelineCenterYear=null;}job=record;personGroup=record.mode==='shuffle'?'staff':'applicants';
+    if(job?.id!==record.id){dayMode=false;sortMode=record.CompatibilitySort||'whole';pressureView='overview';pressureMetric='colors';pressureColors.clear();pressureColors.add('red');pressureColors.add('yellow');Object.assign(review,{color:'all',annual:'all',letters:'all',display:'highlight',emphasis:'normal',group:'none'});pressureFilter='red';pressureSearch='';selectedPressureKey=null;timelineCenterYear=null;}job=record;personGroup=record.mode==='shuffle'?'staff':'applicants';
     if(record.mode==='shuffle'&&!['whole','alphabetical'].includes(sortMode))sortMode='whole';
     let data;try{data=payload(record)}catch{data={rows:[]};notify('Result data could not be displayed.');}rows=data.rows;
     const showDetails=detailsEnabled();
