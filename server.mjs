@@ -3,7 +3,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const projectRoot=path.dirname(fileURLToPath(import.meta.url));
-const root=process.argv.includes('--production')?path.join(projectRoot,'dist'):projectRoot;
+const privatePreview=process.argv.includes('--private-preview');
+const root=path.join(projectRoot,privatePreview?'dist-private':'dist');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const server=http.createServer(async(req,res)=>{
  try {
@@ -11,9 +12,9 @@ const server=http.createServer(async(req,res)=>{
   const target=path.resolve(root,'.'+pathname);
   if(target!==root && !target.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
   let file=target;
-  if(!path.extname(pathname))file=path.join(root,'index.html');
+  if(!path.extname(pathname)&&(privatePreview||pathname==='/'))file=path.join(root,'index.html');
   const data=await fs.readFile(file);
-  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'"});
+  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store','Content-Security-Policy':`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ${privatePreview?"'self'":"'none'"}; object-src 'none'; base-uri 'self'`});
   res.end(data);
  }catch{res.writeHead(404);res.end('Not found');}
 });

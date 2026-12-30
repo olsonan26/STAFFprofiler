@@ -7,16 +7,16 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "node server.mjs",
-    "start": "node server.mjs",
+    "dev": "npm run build && node server.mjs --production",
+    "start": "npm run build && node server.mjs --production",
     "preview": "node server.mjs --production",
-    "build": "node build.mjs",
-    "check": "node --check app.js && node --check workspace.js && node --check tutorial.js && node --check tutorial-content.js && node --check icons.js && node --check compatibility.js && node --check compatibility-view.js && node --check charts.js && node --check pressure-index.js && node --check pressure-dashboard.js && node --check company-report.js && node --check flagged-month-report.js && node --check chart-markers.js && node --check pattern-indicators.js && node --check personal-chart.js && node --check person-report.js && node --check report-descriptions.js && node --check report-periods.js && node --check compact-report-descriptions.js && node --check timeline-sheet.js && node --check chart-data.js && node --check blennerhassett-staff.js && node --check world-leaders-staff.js && node --check nz-political-watch-staff.js && node --check pmei.js && node --check server.mjs && node --check build.mjs",
+    "build": "node build-public-preview.mjs",
+    "check": "node --check app.js && node --check workspace.js && node --check tutorial.js && node --check tutorial-content.js && node --check icons.js && node --check compatibility.js && node --check compatibility-view.js && node --check charts.js && node --check pressure-index.js && node --check pressure-dashboard.js && node --check company-report.js && node --check flagged-month-report.js && node --check chart-markers.js && node --check pattern-indicators.js && node --check personal-chart.js && node --check person-report.js && node --check report-descriptions.js && node --check report-periods.js && node --check compact-report-descriptions.js && node --check timeline-sheet.js && node --check chart-data.js && node --check blennerhassett-staff.js && node --check world-leaders-staff.js && node --check nz-political-watch-staff.js && node --check pmei.js && node --check server.mjs && node --check build.mjs && node --check quick-start.js && node --check build-public-preview.mjs && node --check public-preview/preview.js",
     "test": "node --test tests/*.test.mjs",
     "prepare-engine": "node compile-engine.mjs",
     "pretest": "node compile-engine.mjs",
-    "prestart": "node compile-engine.mjs",
-    "predev": "node compile-engine.mjs"
+    "build:private": "node build.mjs --private",
+    "preview:private": "npm run build:private && node server.mjs --private-preview"
   },
   "devDependencies": {
     "esbuild": "0.25.0"

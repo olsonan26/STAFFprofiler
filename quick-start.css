@@ -1,0 +1,61 @@
+/* First-run practice lane, additive to the Staff Profiler design system. */
+.practice-hero-buttons{display:grid;justify-items:start;gap:10px;margin-top:19px}
+.practice-hero-buttons .btn{white-space:normal;text-align:left;min-height:44px}
+.practice-hero-buttons .practice-secondary{border:1px solid #b4c8a7;color:#f2efe5;background:transparent;display:inline-flex;align-items:center}
+.practice-hero-buttons .practice-secondary:hover{background:#2c5447;color:#fff}
+.practice-hero-meta{font-size:11px;line-height:1.7;color:#dbe6d5;margin-top:12px;max-width:380px}
+.practice-hero-meta a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.practice-dialog h2{font:400 28px/1.2 Georgia,serif;color:var(--deep);margin:10px 0 12px}
+.practice-dialog h3{font-size:18px;margin:12px 0}
+.practice-dialog h4{font-size:14px;margin:0 0 7px;color:var(--deep)}
+.practice-dialog p{font-size:14px;line-height:1.55}
+.practice-options{display:grid;gap:10px;margin:20px 0}
+.practice-option{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:16px;text-align:left;background:#f5f7f2;border:1px solid #d6e0d2;border-radius:10px;color:var(--deep);min-height:72px}
+.practice-option:hover{background:#e5eee3;border-color:#9fb49c}
+.practice-option strong,.practice-option small{display:block}
+.practice-option small{font-size:13px;font-weight:400;color:#55645b;margin-top:4px}
+.practice-dialog .practice-note{padding:12px;background:#f3f4ec;border-radius:8px;display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5;color:#455c4c;margin:14px 0}
+.practice-note .icon{width:17px;height:17px;flex-shrink:0}
+.practice-dialog .practice-badge{display:inline-block;letter-spacing:.2px;border:1px solid #dce3d7;border-radius:20px;padding:4px 10px;color:#4b6251;font-size:12px;font-weight:600;margin:0}
+.practice-observed{padding:12px 0}
+.practice-observed ul{padding-left:20px;margin:0;font-size:13px;line-height:1.55}
+.practice-observed li+li{margin-top:5px}
+.practice-prompt{padding:16px;border-left:3px solid var(--green);border-radius:7px;background:#eaf1e8;margin:10px 0 16px}
+#dialogs .practice-dialog .practice-prompt p{font-size:18px;line-height:1.4;margin:8px 0 0;color:var(--deep);font-weight:600}
+.practice-action p{font-size:14px;margin-bottom:15px}
+.practice-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.practice-fields label{font-weight:600;font-size:13px;color:var(--deep)}
+.practice-fields select{display:block;margin-top:5px;width:100%;min-height:44px;border:1px solid #ccd6ca;background:#fff;color:var(--ink);border-radius:8px;padding:8px}
+.practice-buttons{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.practice-buttons .btn{white-space:normal;min-height:44px;text-align:left}
+.practice-privacy{display:block;color:#59685d;font-size:12px;line-height:1.4;margin-top:9px;text-align:right}
+.practice-error{color:#a02c10;font-weight:600}
+.practice-setup-list{padding-left:21px;margin-top:18px}
+.practice-setup-list li{margin-bottom:14px;font-size:14px}
+.practice-saved{padding:24px;margin-bottom:22px}
+.practice-card-header{display:flex;gap:16px;justify-content:space-between;align-items:flex-start}
+.practice-card-header .btn{min-height:44px;flex-shrink:0}
+.practice-card-header h2{margin:5px 0}
+.practice-card-header p{margin:0 0 16px;font-weight:500}
+.practice-card-content{display:grid;grid-template-columns:2fr 1fr;gap:18px;padding-top:14px;border-top:1px solid var(--line)}
+.practice-card-content p{font-size:14px;margin:5px 0 14px}
+.practice-card-content p:last-child{margin-bottom:0}
+.practice-card-content dl{border-left:1px solid var(--line);padding-left:18px;margin:0}
+.practice-card-content dt{font-size:12px;color:#56675d}
+.practice-card-content dd{font-size:14px;margin:4px 0 12px;font-weight:600}
+@media(max-width:550px){
+ .practice-card-header,.practice-card-content{display:block}
+ .practice-card-header .btn{margin-bottom:15px}
+ .practice-card-content dl{border-left:0;border-top:1px solid var(--line);margin-top:12px;padding:12px 0 0}
+ .practice-fields{grid-template-columns:1fr 1fr;gap:9px}
+ .practice-buttons{display:grid;justify-content:stretch}
+ .practice-dialog .practice-footer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:2;margin:0 -20px -25px;padding:10px 20px 16px}
+ .practice-footer .practice-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #dialogs .practice-dialog .practice-prompt p{font-size:16px}
+ .practice-footer .practice-buttons .btn{justify-content:center;text-align:center;padding-inline:8px}
+ .practice-privacy{text-align:left}
+}
+
+.practice-card-footer{display:flex;justify-content:flex-end;margin-top:13px}.practice-card-footer .btn{min-height:44px}
+
+.practice-prompt-note{display:block;color:#425c4c;margin-top:8px;font-size:12px;line-height:1.45}
