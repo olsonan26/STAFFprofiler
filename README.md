@@ -1,3 +1,7 @@
+# Public-safe UI preview
+
+The default build and public deployment now contain a fictional-only wording preview. Use `npm run build` and `npm run preview`. See [public preview scope and verification](docs/public-preview.md). The historical local recreation below is preserved but is private-only: use `npm run build:private` and `npm run preview:private` for approved local review; do not publish `dist-private`.
+
 # Staff Profiler
 
 A redesigned client and people workspace with preserved Staff Profiler workflows, a ten-step interactive tutorial, and personal chart calculations from the user's LFS-SOFTWARE repository.
