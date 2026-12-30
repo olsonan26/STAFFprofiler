@@ -55,7 +55,8 @@ function checkReadingOrderAndText(period){
   for(const pinned of [false,true]){
     const html=renderReportPeriod(period,esc,pinned);
     const headings=[...html.matchAll(/<h4>(.*?)<\/h4>/g)].map(match=>match[1]);
-    assert.deepEqual(headings,period.sections.map(section=>esc(section.title)));
+    const n=period.subjectName;
+    assert.deepEqual(headings,(period.month===null?['How '+n+' may feel about the year','What '+n+' may be noticing around them','How '+n+' might approach the year']:['How '+n+' may feel this month','What '+n+' may be noticing this month','How '+n+' might approach this month']).map(esc));
     for(const section of period.sections){
       // The renderer omits only a redundant catalogue heading. Every body
       // paragraph remains, in both the hover preview and pinned reading.
@@ -88,7 +89,8 @@ test('private month/year reading topics ask about experience, not predictions',(
     const period=buildReportPeriod(person,2026,month);
     const html=renderReportPeriod(period,esc,true);
     assert.equal((html.match(/Try this question:/g)||[]).length,3);
-    assert.match(html,/not a fact, forecast, or job assessment/);
+    assert.doesNotMatch(html,/not facts, forecasts or employment decisions/);
+    assert.match(renderReportPeriod(period,esc,true,{showContext:true}),/not facts, forecasts or employment decisions/);
     assert.doesNotMatch(html,/<h4>Predictive Drivers<\/h4>|<h4>Monthly Projections<\/h4>/);
   }
 });
@@ -97,7 +99,19 @@ test('neutral month and year reading displays the same source prose without tech
   for(const month of [null,4]){
     const period=buildReportPeriod(person,2026,month),html=renderReportPeriod(period,esc,true);
     assert.equal((html.match(/Try this question:/g)||[]).length,3);
-    assert.doesNotMatch(html,/private source topic/);
-    assert.match(renderReportPeriod(period,esc,true,{canVerifyTimeline:true}),/private source topic/);
+    const codes=period.sections.map(s=>s.canonical);
+    for(const code of codes){assert.ok(!html.includes('<small>'+esc(code)+'</small>'));assert.ok(renderReportPeriod(period,esc,true,{canVerifyTimeline:true}).includes('<small>'+esc(code)+'</small>'));}
   }
+});
+
+test('year and month sample readings name Taylor and do not imply speaker is subject',()=>{
+ const example={id:'fictional-taylor',FullName:'Taylor Sample',CalledName:'Taylor Sample',txtBirthdate:'03-02-1990',demo:true};
+ for(const month of [null,4]){
+   const period=buildReportPeriod(example,2026,month),html=renderReportPeriod(period,esc,true);
+   assert.match(html,month===null?/How Taylor may feel about the year/:/How Taylor may feel this month/);
+   assert.match(html,/How does Taylor/);
+   assert.doesNotMatch(html,/How I feel/);
+   assert.doesNotMatch(renderReportPeriod(period,esc,true,{isOwnReport:true}),/How I feel/);
+   assert.match(renderReportPeriod(buildReportPeriod({...example,demo:false},2026,month),esc,true,{isOwnReport:true}),/How I feel/);
+ }
 });

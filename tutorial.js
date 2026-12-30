@@ -43,10 +43,13 @@ export const WORKSPACE_GUIDE=[...INTRO,...OUTRO].map((step,index)=>({...step,sec
 // Public demo teaches the original company/team/report screens only. Actual
 // technical calculation details stay in the separately restricted full guide.
 export const PUBLIC_GUIDE=[
- {path:'/',target:'.page-heading',title:'Where to start',text:'Staff Profiler makes personal charts from name letters and birth dates. For this sample, use fictional information only. Choose Open a sample report to see the report screen.'},
- {path:'/clients',target:'.current-client',title:'Choose a company',text:'Choose a sample company. The company name in the top menu tells you which team member records you are looking at.'},
- {path:'/staff',target:'.people-surface',title:'Find a sample team member',text:'See the made-up names in the selected company. Select a person’s name to open their record. View sample reports opens the separate fictional report example.'},
- {path:'/sample-reports',target:'.page-heading',title:'Open a sample report',text:'Read a fictional personal chart and its sample report. A chart follows symbolic rules for reflection; it is not a test of job skills, stress, health or fit. No real employee information is needed. Return to Home to continue.'}
+ {path:'/',target:'.page-heading',title:'Where to start',text:'Open a company, view its team members, or read a sample report. Use fictional information in this review.'},
+ {path:'/clients',target:'.current-client',title:'Choose a company',text:'Select a company to see its team. The current company appears in the top menu.'},
+ {path:'/staff',target:'.people-surface',title:'Find a team member',text:'Open a name or choose Edit details to see that record. Use Add team member to add another example.'},
+ {path:'/sample-reports',target:'.page-heading',title:'Open a sample report',text:'Open the personal report, or choose a year or month. Help explains how chart values are used.'}
+];
+export const OWNER_REVIEW_GUIDE=[...PUBLIC_GUIDE,
+ {path:'/practice-tools',target:'.page-heading',title:'Explore the original tools',text:'Open Practice tools to explore the original chart views, group comparisons, reports, and legacy workspace screens. Return to the ordinary workspace when you are done.'}
 ];
 export function tutorialSteps(resultsPath,resultsOnly=false){
  const results=resultsPath?RESULTS_GUIDE.map(step=>({...step,path:resultsPath})):[];
@@ -57,7 +60,7 @@ const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;'
 export function renderGuideLesson(step){
  return `<p class="guide-introduction">${esc(step.text)}</p>${(step.sections||[]).map(section=>`<section class="guide-lesson-section"><h3>${esc(section.heading)}</h3>${(section.paragraphs||[]).map(text=>`<p>${esc(text)}</p>`).join('')}${section.items?`<ul>${section.items.map(text=>`<li>${esc(text)}</li>`).join('')}</ul>`:''}</section>`).join('')}`;
 }
-export function createTutorial({db,go,persist,closeDialog,publicDemo=false}){
+export function createTutorial({db,go,persist,closeDialog,publicDemo=false,ownerReview=false,ownerPractice=false}){
  const host=document.querySelector('#tutorial');
  let index=-1,steps=[],returnPath='/',returnClient='root',focusReturn=null,resultsPath=null,resultsClient=null,resultsOnly=false,returnView=null;
  function position(){
@@ -87,7 +90,7 @@ export function createTutorial({db,go,persist,closeDialog,publicDemo=false}){
  }
  function start(scope='auto'){
   if(index>=0)return;focusReturn=document.activeElement;returnClient=db.activeClient;returnPath=location.pathname;returnView=returnPath.endsWith('/results')?{people:document.querySelector('[data-chart-action="pressure-people"]')?.getAttribute('aria-pressed')==='true',daily:document.querySelector('[data-chart-action="daily"]')?.getAttribute('aria-pressed')==='true'}:null;closeDialog();
-  if(publicDemo){resultsPath=null;resultsClient=returnClient;resultsOnly=false;steps=PUBLIC_GUIDE;index=0;show();return;}
+  if(publicDemo){resultsPath=null;resultsClient=returnClient;resultsOnly=false;steps=ownerReview?OWNER_REVIEW_GUIDE:PUBLIC_GUIDE;index=0;show();return;}
   const currentJob=db.jobs?.find(job=>`/jobs/${job.id}/results`===returnPath&&job.client===returnClient);
   const job=currentJob||db.jobs?.find(job=>job.client===returnClient)||db.jobs?.find(job=>db.clients?.some(client=>client.id===job.client)||job.client==='root');
   resultsPath=job?`/jobs/${job.id}/results`:null;resultsClient=job?.client??returnClient;
@@ -97,7 +100,7 @@ export function createTutorial({db,go,persist,closeDialog,publicDemo=false}){
   const action=event.target.closest('[data-tour-action]')?.dataset.tourAction;
   if(action==='exit')exit();if(action==='previous'&&index>0){index--;show();}
   if(action==='next'&&index>=0){if(index===steps.length-1)exit(true);else{index++;show();}}
-  if(action==='workspace'&&index>=0){resultsOnly=false;steps=publicDemo?PUBLIC_GUIDE:tutorialSteps(resultsPath);index=0;show();}
+  if(action==='workspace'&&index>=0){resultsOnly=false;steps=publicDemo?(ownerReview?OWNER_REVIEW_GUIDE:PUBLIC_GUIDE):tutorialSteps(resultsPath);index=0;show();}
  });
  host.addEventListener('change',event=>{if(index>=0&&event.target.matches('[data-tour-topic]')){const next=Number(event.target.value);if(Number.isInteger(next)&&steps[next]){index=next;show();}}});
  document.addEventListener('keydown',event=>{if(index>=0&&event.key==='Escape'){event.preventDefault();exit();}});

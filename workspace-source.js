@@ -11,3 +11,10 @@ export const safeWorkspace=db=>db;
 export const makePublicForm=()=>{};
 export const publicFields=(_group,fields)=>fields;
 export const publicRoute=()=>true;
+// The private legacy entry never enters the separate synthetic owner-practice mode.
+export const practiceKey='staffprofiler.ownerPracticeReview.v1';
+export const registerPracticeOptions=()=>{};
+export const loadPracticeWorkspace=()=>({});
+export const safePracticeWorkspace=db=>db;
+export const practiceFields=(_group,fields)=>fields;
+export const makePracticeForm=()=>{};

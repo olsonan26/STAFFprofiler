@@ -11,7 +11,7 @@ export function composition(pmei){
   const summary=pmei.totalLetters?details.join(', '):'Letter counts are unavailable without a name using A–Z letters.';
   return `<div class="profile-bar" role="img" aria-label="${summary}" title="${summary}">${PMEI_PLANES.map((plane,i)=>`<span class="profile-segment segment-${i}" style="width:${pmei[plane].percentage}%" title="${details[i]}" data-tooltip="${details[i]}"></span>`).join('')}</div>`;
 }
-export function createPersonalCharts({personFor,dialog,esc,canBrowseDescriptions=()=>false,canVerifyTimeline=()=>false,isActive=()=>true}) {
+export function createPersonalCharts({personFor,dialog,esc,canBrowseDescriptions=()=>false,canVerifyTimeline=()=>false,isActive=()=>true,isOwnReport=()=>false}) {
   let selectedPerson=null,focusYear=new Date().getFullYear(),selectedMonth=new Date().getMonth()+1,fitSheet=true,chartZoom=100,resizeObserver;
   let reportPerson=null,reportYear=null,explorerCenter=null,openYear=null,openMonth=null,periodPinned=false,previewTimer=null,suppressPreview=false,reportReturn=null;
   const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -63,7 +63,7 @@ export function createPersonalCharts({personFor,dialog,esc,canBrowseDescriptions
     if(!isActive())return;
     const p=personFor(reportPerson),panel=document.querySelector('#report-year-panel');if(!p||!panel)return;
     clearTimeout(previewTimer);
-    panel.innerHTML=renderReportPeriod(buildReportPeriod(p,year,month),esc,pinned,{canVerifyTimeline:canVerifyTimeline()});panel.hidden=false;panel.dataset.pinned=String(pinned);
+    panel.innerHTML=renderReportPeriod(buildReportPeriod(p,year,month),esc,pinned,{canVerifyTimeline:canVerifyTimeline(),isOwnReport:isOwnReport(p)});panel.hidden=false;panel.dataset.pinned=String(pinned);
     openYear=year;openMonth=month;periodPinned=pinned;
     const shell=panel.closest('.dialog-content');if(shell&&panel.parentElement!==shell)shell.append(panel);
     document.querySelectorAll('[data-report-period]').forEach(button=>button.setAttribute('aria-expanded',String(Number(button.dataset.year)===year&&(button.dataset.month?Number(button.dataset.month):null)===month)));
@@ -101,7 +101,7 @@ export function createPersonalCharts({personFor,dialog,esc,canBrowseDescriptions
   }
   function report(id,year=new Date().getFullYear(),restore=null){
     const p=personFor(id);if(!p)return;reportPerson=id;reportYear=year;explorerCenter=restore?.center??year;openYear=null;openMonth=null;periodPinned=false;clearTimeout(previewTimer);
-    dialog('Private reflection study: '+(p.CalledName||p.FullName),renderPersonReport(buildPersonReport(p,year),esc,{canBrowseDescriptions:canBrowseDescriptions(),canVerifyTimeline:canVerifyTimeline()}),true);
+    dialog((p.CalledName||p.FullName)+'’s report',renderPersonReport(buildPersonReport(p,year),esc,{canBrowseDescriptions:canBrowseDescriptions(),canVerifyTimeline:canVerifyTimeline(),isOwnReport:isOwnReport(p)}),true);
     if(restore){
       document.querySelector('[data-report-year-range]').innerHTML=renderReportYearExplorer(buildReportYearExplorer(p,explorerCenter),esc,{canVerifyTimeline:canVerifyTimeline()});
       if(restore.openYear!==null)chooseReportYear(restore.openYear,false,restore.openMonth??null,true);
@@ -117,7 +117,7 @@ export function createPersonalCharts({personFor,dialog,esc,canBrowseDescriptions
     if(a==='back-to-report'&&reportPerson){report(reportPerson,reportYear,reportReturn);return;}
     if(a==='update-report-year'){const field=document.querySelector('[data-report-year]');if(field?.reportValidity())report(t.dataset.person,Number(field.value));return;}
     if(a==='description-library'&&canBrowseDescriptions()&&canVerifyTimeline()){reportReturn={center:explorerCenter,openYear:periodPinned?openYear:null,openMonth,scroll:document.querySelector('.dialog-content:has(.person-report) .dialog-body')?.scrollTop||0};dialog('Private source archive',renderDescriptionLibrary('First Name Number',1,esc),true);return;}
-    if(a==='print-report'){reportReturn={center:explorerCenter,openYear:periodPinned?openYear:null,openMonth,scroll:document.querySelector('.dialog-content:has(.person-report) .dialog-body')?.scrollTop||0};const p=personFor(reportPerson);if(p)dialog('Private print preview',renderPrintablePersonReport(buildPersonReport(p,reportYear),esc,{canVerifyTimeline:canVerifyTimeline()}),true);return;}
+    if(a==='print-report'){reportReturn={center:explorerCenter,openYear:periodPinned?openYear:null,openMonth,scroll:document.querySelector('.dialog-content:has(.person-report) .dialog-body')?.scrollTop||0};const p=personFor(reportPerson);if(p)dialog('Private print preview',renderPrintablePersonReport(buildPersonReport(p,reportYear),esc,{canVerifyTimeline:canVerifyTimeline(),isOwnReport:isOwnReport(p)}),true);return;}
     if(a==='print-report-now'){window.print();return;}
     if(a==='fit-sheet'){fitSheet=!fitSheet;fit();return;}
     if(a==='sheet-month'){selectedMonth=Number(t.dataset.month);show(selectedPerson,Number(t.dataset.year));return;}

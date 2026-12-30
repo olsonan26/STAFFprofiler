@@ -23,12 +23,15 @@ for(const [dest,src] of map)contents.set(dest,await fs.readFile(path.join(root,s
 const original=JSON.parse(await fs.readFile(path.join(root,'templates.json'),'utf8'));
 // Only the original form layouts needed for fictional company/team CRUD are shipped.
 // Actual records come from the fixed fictional adapter, never captured template table rows.
-const templates={header:'',dashboard:'<h4></h4>',clients:'<table><tbody></tbody></table>',staff:'<table><tbody></tbody></table>','client-new':original['client-new'],'staff-new':original['staff-new']};
-for(const k of ['client-new','staff-new']){
- if(typeof templates[k]!=='string'||/<iframe|<script|<object|<embed|<form[^>]*action=/i.test(templates[k]))throw Error('Unexpected public form template '+k);
+const layoutKeys=['client-new','staff-new','applicant-new','user-new','user-reports','user-datafiles','user-abilities','user-fees','job-details','job-selection','account','job-dialog'];
+const templates={header:'',dashboard:'<h4></h4>',clients:'<table><tbody></tbody></table>',staff:'<table><tbody></tbody></table>',applicants:'<table><tbody></tbody></table>',jobs:'<table><tbody></tbody></table>',users:'<table><tbody></tbody></table>'};
+for(const k of layoutKeys){
+ if(typeof original[k]!=='string'||/<iframe|<script|<object|<embed|<form[^>]*action=/i.test(original[k]))throw Error('Unexpected owner practice form template '+k);
+ // Original form layouts only. No list/roster screenshot rows.
+ templates[k]=original[k].replace(/<input([^>]*type="password"[^>]*)>/gi, '<input$1 disabled>');
 }
 contents.set('templates.json',Buffer.from(JSON.stringify(templates)));
-contents.set('presets.json',Buffer.from('{}'));
+contents.set('presets.json',await fs.readFile(path.join(root,'presets.json')));
 const files=[...contents.keys()];
 for(const [file,buf] of contents){
  const source=buf.toString('utf8'),refs=[];

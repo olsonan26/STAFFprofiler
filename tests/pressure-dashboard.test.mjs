@@ -178,8 +178,13 @@ test('flagged-person name opens report for selected month instead of opening the
   assert.ok(selected,'a rendered person must be selectable');
   action('open-pressure-report',{person:selected[1]});
   assert.ok(dialogs.length>0,'the selected person must open a modal');
+  const plain=dialogs.at(-1);
+  assert.ok(plain.includes('plain-month-reflection'),'a monthly written report must be shown first');
+  assert.ok(plain.includes('View sample calculation details'));
+  assert.ok(!plain.includes('How this model percentage is calculated'));
+  action('open-pressure-study',{person:selected[1]});
   const html=dialogs.at(-1);
-  assert.ok(html.includes('flagged-month-report'),'a monthly written report must be shown');
+  assert.ok(html.includes('flagged-month-report'),'owner study preserves original monthly calculation view');
   assert.ok(html.includes('Why these numbers are highlighted'));
   assert.ok(html.includes('How this model percentage is calculated'));
   assert.ok(html.includes('Saved yearly reflection topics'));
@@ -214,6 +219,6 @@ test('sample timeline has explicit full and selected-month reading buttons with 
   action('report',{person:'staff-b'});
   assert.ok(dialogs.at(-1).includes('person-report'));
   action('open-pressure-report',{person:'staff-b'});
-  assert.ok(dialogs.at(-1).includes('flagged-month-report'));
+  assert.ok(dialogs.at(-1).includes('plain-month-reflection'));
   assert.ok(dialogs.at(-1).includes(selectedDate));
 });

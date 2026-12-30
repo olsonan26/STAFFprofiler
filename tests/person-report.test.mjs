@@ -108,8 +108,8 @@ test('year bounds and incomplete identities never produce invented colors or des
 
 test('selected year narratives stay ordered PYE, PY, COM and are independent of the main report year',()=>{
   const selected=buildPersonReport(person,2028),html=renderReportYearInsights(selected,esc);
-  assert.ok(html.indexOf('How I feel about this year')<html.indexOf('What I want to notice this year'));
-  assert.ok(html.indexOf('What I want to notice this year')<html.indexOf('How I want to approach the year'));
+  assert.ok(html.indexOf('How Alex may feel about this year')<html.indexOf('What Alex may want to notice this year'));
+  assert.ok(html.indexOf('What Alex may want to notice this year')<html.indexOf('How Alex might approach the year'));
   for(const section of selected.sections.filter(section=>section.annual))assert.ok(html.includes(esc(section.description.text.split(/\n\s*\n/).at(-1).trim())));
   assert.match(html,/2028/);assert.match(html,/close-report-year/);
   const report=renderPersonReport(buildPersonReport(person,2026),esc);
@@ -126,7 +126,7 @@ test('print preview contains all nine narratives in an uncluttered branded docum
   assert.match(html,/STAFF PROFILER/);assert.match(html,/REFLECTION REPORT · 2026/);
   assert.match(html,/print-report-now/);assert.match(html,/back-to-report/);
   assert.doesNotMatch(html,/report-year-explorer|Description sources|<input|<select/);
-  const annualTitles=['How I feel about this year','What I want to notice this year','How I want to approach the year'];
+  const annualTitles=['How Alex may feel about this year','What Alex may want to notice this year','How Alex might approach the year'];
   for(const rendered of [html,renderPersonReport(report,esc)]){
     assert.ok(rendered.indexOf(annualTitles[0])<rendered.indexOf(annualTitles[1]));
     assert.ok(rendered.indexOf(annualTitles[1])<rendered.indexOf(annualTitles[2]));
@@ -138,8 +138,8 @@ test('private reflection questions are visible, source writing is separated, arc
   const html=renderPersonReport(buildPersonReport(person,2026),esc,{canBrowseDescriptions:true,canVerifyTimeline:true});
   assert.match(html,/Try this question:/);
   assert.equal((html.match(/Try this question:/g)||[]).length,9);
-  assert.match(html,/REPORT DESCRIPTION/);
-  assert.match(html,/not as facts, predictions, or a basis for employment decisions/);
+  assert.match(html,/report-reading-source/);
+  assert.match(html,/not facts, predictions, or employment decisions/);
   assert.doesNotMatch(html,/<h4>Performance Expectations<\/h4>|<h4>Potential Undesirable Qualities for Reference Checks<\/h4>/);
   const print=renderPrintablePersonReport(buildPersonReport(person,2026),esc);
   assert.match(print,/Keep this copy private/);
@@ -153,7 +153,7 @@ test('private reflection questions are visible, source writing is separated, arc
 test('standard fictional report never exposes practitioner labels, number-pattern classes or archive buttons',()=>{
   const report=buildPersonReport(person,2026),html=renderPersonReport(report,esc,{canBrowseDescriptions:true});
   assert.equal((html.match(/Try this question:/g)||[]).length,9);
-  assert.match(html,/Fictional personal report/);
+  assert.match(html,/FICTIONAL SAMPLE/);
   assert.doesNotMatch(html,/private source topic|description-library|has-year-alert|band-red|tone-red|is-leaf|Number trail includes/);
   assert.match(html,/Browse years and months/);
   const annual=renderReportYearInsights(report,esc);
@@ -161,4 +161,25 @@ test('standard fictional report never exposes practitioner labels, number-patter
   const printed=renderPrintablePersonReport(report,esc);
   assert.doesNotMatch(printed,/Born 29-01-1970/);
   assert.match(printed,/Keep this copy private/);
+});
+
+test('sample report headings/questions use the named subject consistently; self voice requires explicit genuine-own context',()=>{
+  const example={id:'fictional-taylor',FullName:'Taylor Sample',CalledName:'Taylor Sample',txtBirthdate:'03-02-1990',demo:true};
+  const report=buildPersonReport(example,2026),html=renderPersonReport(report,esc);
+  assert.match(html,/Taylor Sample’s report/);
+  assert.match(html,/First impressions Taylor may make/);
+  assert.match(html,/How Taylor may come across/);
+  assert.match(html,/What feedback has Taylor actually received/);
+  assert.match(html,/How Taylor may feel about this year/);
+  assert.doesNotMatch(html,/How I come across|How do I actually feel about this year/);
+  assert.equal((html.match(/not facts, predictions, or employment decisions/g)||[]).length,1);
+  const print=renderPrintablePersonReport(report,esc);
+  assert.match(print,/How Taylor may come across/);
+  assert.match(renderReportYearInsights(report,esc),/How Taylor may feel about this year/);
+  // A demo never becomes a self-report by switching a presentation option.
+  assert.match(renderPersonReport(report,esc,{isOwnReport:true}),/How Taylor may come across/);
+  const simulatedOwn=buildPersonReport({...example,demo:false},2026);
+  assert.match(renderPersonReport(simulatedOwn,esc,{isOwnReport:true}),/How I come across/);
+  assert.doesNotMatch(renderPersonReport(simulatedOwn,esc,{isOwnReport:true}),/How Taylor may come across/);
+  assert.match(renderPrintablePersonReport(simulatedOwn,esc,{isOwnReport:true}),/How I come across/);
 });

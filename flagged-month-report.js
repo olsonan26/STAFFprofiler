@@ -42,7 +42,7 @@ export function renderFlaggedMonthReport(report,esc,{canVerifyTimeline=false}={}
   // Normal view deliberately contains no score, classes, chart reasons, markers,
   // source codes, person identity or calculation actions. This is a public-safe
   // presentation path for a *fictional* example; callers enforce that boundary.
-  if(!canVerifyTimeline)return '<article class="plain-month-reflection">'+renderReportPeriod(buildReportPeriod(report.person,report.year,report.monthIndex+1),esc,true)+'</article>';
+  if(!canVerifyTimeline)return '<article class="plain-month-reflection">'+renderReportPeriod(buildReportPeriod(report.person,report.year,report.monthIndex+1),esc,true).replace('data-chart-action="close-report-year"','data-close')+'</article>';
   const {person,year,monthName,signal,channels,markers,questions,annualSections}=report;
   const name=person.CalledName||person.FullName||signal.name||'Person';
   const type=signal.tone==='red'?'Number trail highlighted':signal.tone==='yellow'?'Matching final digits':'No highlighted pattern';
