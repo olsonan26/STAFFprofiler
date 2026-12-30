@@ -29,12 +29,12 @@ export function classifyCompanyMonth(personMonths,monthIndex){
 }
 
 export function buildCompanyReport({groupName,periods,series,personMonths,selectedIndex,generatedAt=new Date(),windowSize=12}){
-  if(!Array.isArray(periods)||!Array.isArray(series)||periods.length!==series.length||!Number.isInteger(selectedIndex)||selectedIndex<0||selectedIndex>=periods.length)throw new Error('Choose a valid calendar month to generate this report.');
-  if(!Array.isArray(personMonths)||!Number.isInteger(windowSize)||windowSize<1)throw new Error('Company report requires a valid group and reporting window.');
+  if(!Array.isArray(periods)||!Array.isArray(series)||periods.length!==series.length||!Number.isInteger(selectedIndex)||selectedIndex<0||selectedIndex>=periods.length)throw new Error('Choose a month, then open the summary.');
+  if(!Array.isArray(personMonths)||!Number.isInteger(windowSize)||windowSize<1)throw new Error('Choose the sample group and time range.');
   const record=(index)=>{
     const population=classifyCompanyMonth(personMonths,index);
     const summary=series[index];
-    if(!summary||population.eligible!==summary.eligible||population.anyRed!==summary.redCount)throw new Error('Group report does not match the employee timeline calculations.');
+    if(!summary||population.eligible!==summary.eligible||population.anyRed!==summary.redCount)throw new Error('The sample chart totals do not match. Check the values before continuing.');
     return {period:periods[index],index,...population,pressure:summary.pressure,coverage:summary.coverage,redShare:summary.redShare};
   };
   const selected=record(selectedIndex);
@@ -42,7 +42,7 @@ export function buildCompanyReport({groupName,periods,series,personMonths,select
   const months=periods.slice(selectedIndex,selectedIndex+windowSize).map((_,offset)=>record(selectedIndex+offset));
   const highest=months.filter(m=>m.pressure!==null).reduce((best,m)=>!best||m.pressure>best.pressure?m:best,null);
   const delta=selected.pressure!==null&&previous?.pressure!=null?selected.pressure-previous.pressure:null;
-  return {groupName:String(groupName||'Selected team'),selected,previous,months,highest,delta,generatedAt:new Date(generatedAt)};
+  return {groupName:String(groupName||'Sample group'),selected,previous,months,highest,delta,generatedAt:new Date(generatedAt)};
 }
 
 export function renderCompanyReport(report,esc){
@@ -53,38 +53,38 @@ export function renderCompanyReport(report,esc){
   const metric=(label,value,sub)=>'<div class="company-report-metric"><span>'+esc(label)+'</span><strong>'+value+'</strong><small>'+esc(sub)+'</small></div>';
   const columns=months.map(({period,pressure,anyRed,eligible:population,unavailable},i)=>{
     const value=pressure??0,bar=Number(value.toFixed(3));
-    const title=periodLabel(period)+': '+pct(pressure)+' model pressure; '+anyRed+' with red patterns out of '+population+' evaluated; '+unavailable+' unavailable';
+    const title=periodLabel(period)+': '+pct(pressure)+' sample number-rule average; '+anyRed+' with red number rules out of '+population+' with chart values; '+unavailable+' unavailable';
     return '<div class="company-report-trend-month'+(i===0?' is-current':'')+'" title="'+esc(title)+'"><span class="company-report-trend-value">'+(pressure===null?'—':Math.round(value)+'%')+'</span><div class="company-report-trend-track"><span style="height:'+bar+'%"></span></div><small>'+monthShort[period.monthIndex]+'<span>'+String(period.year).slice(-2)+'</span></small></div>';
   }).join('');
   const categories=[
-    {label:'Red only',count:selected.redOnly,cls:'red'},
-    {label:'Yellow only',count:selected.yellowOnly,cls:'yellow'},
-    {label:'Red and yellow',count:selected.both,cls:'both'},
-    {label:'Neither',count:selected.neither,cls:'neutral'}
+    {label:'Red number rule only',count:selected.redOnly,cls:'red'},
+    {label:'Yellow number rule only',count:selected.yellowOnly,cls:'yellow'},
+    {label:'Both number rules',count:selected.both,cls:'both'},
+    {label:'Neither rule',count:selected.neither,cls:'neutral'}
   ];
   const segments=categories.map(c=>'<span class="company-report-dist-'+c.cls+'" style="width:'+width(c.count,selected.eligible)+'%" title="'+esc(c.label+': '+c.count)+'"></span>').join('');
   const legend=categories.map(c=>'<div class="company-report-dist-item"><i class="company-report-swatch company-report-dist-'+c.cls+'"></i><span>'+c.label+'</span><strong>'+number(c.count)+'</strong><small>'+pct(selected.eligible?100*c.count/selected.eligible:null)+'</small></div>').join('');
   const profileRows=months.map(m=>'<tr><th>'+esc(periodLabel(m.period))+'</th><td>'+pct(m.pressure)+'</td><td>'+number(m.anyRed)+'</td><td>'+number(m.anyYellow)+'</td><td>'+number(m.both)+'</td><td>'+number(m.eligible)+' / '+number(m.total)+'</td></tr>').join('');
   const observations=[
-    selected.eligible?selected.anyRed+' of '+selected.eligible+' evaluated people have at least one red monthly pattern in '+date+'.':'No calculable employee records were available for the selected month.',
-    selected.both?selected.both+' people have overlapping red and yellow indicators; they are counted once in the combined flagged total.':'No overlapping red and yellow indicators were identified this month.',
-    delta===null?'The preceding month is unavailable for a direct comparison.':'The modeled pressure index is '+(delta>0?'up ':delta<0?'down ':'unchanged at ')+(delta===0?'0.0':Math.abs(delta).toFixed(1))+' percentage points compared with the preceding month.',
-    highest?'The highest modeled pressure within this '+months.length+'-month reporting window is '+pct(highest.pressure)+' in '+periodLabel(highest.period)+'.':'No calculable months were available for the selected reporting window.'
+    selected.eligible?selected.anyRed+' of '+selected.eligible+' sample charts contain a red number rule in '+date+'.':'No sample chart values for this month.',
+    selected.both?selected.both+' sample charts have both rules. Each counts once in the total.':'No sample charts have both rules this month.',
+    delta===null?'No sample values for last month, so we cannot compare.':'The sample number-rule average is '+(delta>0?'up ':delta<0?'down ':'unchanged at ')+(delta===0?'0.0':Math.abs(delta).toFixed(1))+' percentage points compared with the preceding month.',
+    highest?'The largest sample number-rule average in this '+months.length+'-month reporting window is '+pct(highest.pressure)+' in '+periodLabel(highest.period)+'.':'No sample chart values for these months.'
   ];
   const datestring=Number.isFinite(generatedAt.getTime())?generatedAt.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):'';
-  return '<article class="company-report" aria-label="Company pattern report for '+esc(groupName)+'">'
-    +'<div class="company-report-tools"><span>STAFF PROFILER / COMPANY INSIGHTS</span><button type="button" class="btn btn-primary" data-chart-action="print-company-report">Print / Save as PDF</button></div>'
-    +'<header class="company-report-cover"><div><span class="company-report-kicker">LEADERSHIP BRIEFING · GROUP PATTERN REPORT</span><h2>Company Pattern Report</h2><p class="company-report-group">'+esc(groupName)+'</p><p>Reporting month: <strong>'+esc(date)+'</strong> · Prepared '+esc(datestring)+'</p></div><div class="company-report-status"><span>MODEL PRESSURE INDEX</span><strong>'+pct(selected.pressure)+'</strong><small>Group average, 0–100 scale</small></div></header>'
-    +'<section class="company-report-section"><div class="company-report-section-title"><div><span>01 / EXECUTIVE OVERVIEW</span><h3>Group snapshot</h3></div><p>'+number(selected.eligible)+' of '+number(selected.total)+' people evaluated · '+number(selected.unavailable)+' unavailable</p></div><div class="company-report-metrics">'
-    +metric('Red pattern',''+number(selected.anyRed),selected.redOnly+' red only + '+selected.both+' overlapping')
-    +metric('Yellow pattern',''+number(selected.anyYellow),selected.yellowOnly+' yellow only + '+selected.both+' overlapping')
-    +metric('Both red & yellow',''+number(selected.both),'Overlapping warning types')
-    +metric('Any flagged pattern',''+number(selected.anyFlag),pct(selected.anyFlagShare)+' of evaluated group')
+  return '<article class="company-report" aria-label="Sample chart summary for '+esc(groupName)+'">'
+    +'<div class="company-report-tools"><span>STAFF PROFILER / SAMPLE CHART SUMMARY</span><button type="button" class="btn btn-primary" data-chart-action="print-company-report">Print sample summary / Save PDF</button></div>'
+    +'<header class="company-report-cover"><div><span class="company-report-kicker">FICTIONAL GROUP CHART EXAMPLE</span><h2>Sample chart summary</h2><p class="company-report-group">'+esc(groupName)+'</p><p>Month shown: <strong>'+esc(date)+'</strong> · Created '+esc(datestring)+'</p></div><div class="company-report-status"><span>NUMBER-RULE AVERAGE (SAMPLE)</span><strong>'+pct(selected.pressure)+'</strong><small>Average of assigned sample weights, 0–100%</small></div></header>'
+    +'<section class="company-report-section"><div class="company-report-section-title"><div><span>01 / SAMPLE OVERVIEW</span><h3>This month at a glance</h3></div><p>'+number(selected.eligible)+' of '+number(selected.total)+' sample charts have values · '+number(selected.unavailable)+' unavailable</p></div><div class="company-report-metrics">'
+    +metric('Red number rule',''+number(selected.anyRed),selected.redOnly+' red only + '+selected.both+' with both rules')
+    +metric('Yellow number rule',''+number(selected.anyYellow),selected.yellowOnly+' yellow only + '+selected.both+' with both rules')
+    +metric('Both number rules',''+number(selected.both),'Two number rules on the same chart')
+    +metric('Any red or yellow rule',''+number(selected.anyFlag),pct(selected.anyFlagShare)+' of sample charts with values')
     +'</div><ul class="company-report-findings">'+observations.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></section>'
-    +'<section class="company-report-section"><div class="company-report-section-title"><div><span>02 / MONTHLY PATTERN DISTRIBUTION</span><h3>How the group is distributed</h3></div><p>Each person appears in exactly one category</p></div><div class="company-report-distribution" role="img" aria-label="'+esc(categories.map(c=>c.label+': '+c.count).join(', '))+'">'+segments+'</div><div class="company-report-dist-legend">'+legend+'</div><p class="company-report-note">Red and yellow totals can overlap. The “Both” segment shows that overlap separately, so the four segments always add up to the eligible population.</p></section>'
-    +'<section class="company-report-section"><div class="company-report-section-title"><div><span>03 / MONTHLY TREND</span><h3>Pattern pressure over time</h3></div><p>'+esc(periodLabel(months[0].period))+' – '+esc(periodLabel(months.at(-1).period))+'</p></div><p class="company-report-note">Each column is the group average of individual modeled monthly pressure scores. Values describe Lettrology indicators, not a measured workplace stress level.</p><div class="company-report-chart"><div class="company-report-chart-axis"><span>100%</span><span>50%</span><span>0%</span></div><div class="company-report-chart-bars">'+columns+'</div></div></section>'
-    +'<section class="company-report-section"><div class="company-report-section-title"><div><span>04 / MONTH-BY-MONTH DETAIL</span><h3>Reporting breakdown</h3></div><p>Selected month plus '+(months.length-1)+' following months</p></div><div class="company-report-table-scroll"><table class="company-report-table"><thead><tr><th>Month</th><th>Pressure</th><th>Any red</th><th>Any yellow</th><th>Both</th><th>Coverage</th></tr></thead><tbody>'+profileRows+'</tbody></table></div></section>'
-    +'<section class="company-report-section"><div class="company-report-section-title"><div><span>05 / INTERPRETATION & ACTION</span><h3>What this means for your organization</h3></div></div><div class="company-report-explain"><div><h4>Red patterns</h4><p>One or more monthly calculations contain numbers classified as warnings by the Lettrology model. They do not establish that an employee is in difficulty.</p></div><div><h4>Yellow patterns</h4><p>Two of the model’s calculated values match in a specific way. This is a separate alert type, not proof of a real-world issue.</p></div><div><h4>Both patterns</h4><p>Both classifications appear for the same person and month. This is useful for reviewing model patterns without counting the same person twice.</p></div></div><div class="company-report-action"><h4>Suggested leadership use</h4><p>Use the report as an optional conversation and planning reference. For organizational decisions, rely on normal evidence such as workload, leave, employee feedback and operational results. Do not use these indicators to infer health or determine hiring, discipline, promotion or suitability.</p></div></section>'
-    +'<footer class="company-report-footer"><strong>METHOD & SCOPE</strong><p>The report uses the selected group’s canonical monthly colors and warning evidence. Pressure is the average of each person’s model index (red channel share, yellow-only weight of 25%, green 0%). Red and yellow classifications are counted separately, including overlap. Unavailable records are excluded from percentages and identified in coverage. Future months reflect model calculations, not forecasts of actual events.</p><span>Staff Profiler · Generated '+esc(datestring)+' · Confidential group-level summary</span></footer>'
+    +'<section class="company-report-section"><div class="company-report-section-title"><div><span>02 / MONTHLY SAMPLE COUNTS</span><h3>Counts for each number rule</h3></div><p>Each sample chart counts once.</p></div><div class="company-report-distribution" role="img" aria-label="'+esc(categories.map(c=>c.label+': '+c.count).join(', '))+'">'+segments+'</div><div class="company-report-dist-legend">'+legend+'</div><p class="company-report-note">Some sample charts have both rules. The four sections count each chart once, including the charts with both rules.</p></section>'
+    +'<section class="company-report-section"><div class="company-report-section-title"><div><span>03 / SAMPLE MONTHS</span><h3>Number-rule average by month</h3></div><p>'+esc(periodLabel(months[0].period))+' – '+esc(periodLabel(months.at(-1).period))+'</p></div><p class="company-report-note">Each bar averages assigned number-rule weights for sample charts with values. It does not measure workplace stress or forecast events.</p><div class="company-report-chart"><div class="company-report-chart-axis"><span>100%</span><span>50%</span><span>0%</span></div><div class="company-report-chart-bars">'+columns+'</div></div></section>'
+    +'<section class="company-report-section"><div class="company-report-section-title"><div><span>04 / MONTH DETAILS</span><h3>Numbers by month</h3></div><p>Month shown and the next '+(months.length-1)+' months</p></div><div class="company-report-table-scroll"><table class="company-report-table"><thead><tr><th>Month</th><th>Number-rule average</th><th>Red rule count</th><th>Yellow rule count</th><th>Both-rule count</th><th>Charts with values / all sample charts</th></tr></thead><tbody>'+profileRows+'</tbody></table></div></section>'
+    +'<section class="company-report-section"><div class="company-report-section-title"><div><span>05 / WHAT THE SAMPLE SHOWS</span><h3>What the number rules show in this example</h3></div></div><div class="company-report-explain"><div><h4>Red number rule</h4><p>At least one monthly formula includes 11, 13 or 16. This is a number rule, not evidence about a person.</p></div><div><h4>Yellow number rule</h4><p>Two reduced numbers match. That tells us about the calculation only.</p></div><div><h4>Both number rules</h4><p>Both rules appear on one sample chart in the same month. Count that chart once.</p></div></div><div class="company-report-action"><h4>What managers can use instead</h4><p>Do not use sample number rules for staff decisions. Ask everyone the same open work question. Use volunteered feedback, actual tasks, deadlines and team outcomes to agree on follow-up. Never use symbolic calculations for health, hiring, discipline, promotion or work suitability.</p></div></section>'
+    +'<footer class="company-report-footer"><strong>HOW WE COUNTED THE SAMPLE</strong><p>We average assigned rule weights across sample charts with values: red = share of three matching month formulas, yellow-only = 25%, no red or yellow rule = 0%. Both rule types can overlap. Missing charts are excluded. Future month numbers are calculations, not forecasts.</p><span>Staff Profiler · Generated '+esc(datestring)+' · Fictional sample only</span></footer>'
     +'</article>';
 }

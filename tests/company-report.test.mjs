@@ -34,11 +34,11 @@ test('company report uses the same month-by-month index and exports accessible c
   assert.equal(r.selected.unavailable,1);
   assert.equal(r.highest.pressure,series[0].pressure);
   const html=renderCompanyReport(r,esc);
-  for(const expected of ['Company Pattern Report','Group snapshot','How the group is distributed','Pattern pressure over time','Reporting breakdown','What this means for your organization','Red only','Yellow only','Red and yellow','Neither','Print / Save as PDF','Confidential group-level summary'])assert.ok(html.includes(expected),expected);
+  for(const expected of ['Sample chart summary','This month at a glance','Counts for each number rule','Number-rule average by month','Numbers by month','What the number rules show in this example','Red number rule only','Yellow number rule only','Both number rules','Neither rule','Print sample summary / Save PDF','Fictional sample only'])assert.ok(html.includes(expected),expected);
   assert.equal((html.match(/class="company-report-trend-month/g)||[]).length,3);
   assert.ok(html.includes('data-chart-action="print-company-report"'));
-  assert.ok(html.includes('4 of 5 people evaluated')||html.includes('4 of 5'));
-  assert.ok(html.includes('75.0% of evaluated group'));
+  assert.ok(html.includes('4 of 5 sample charts have values')||html.includes('4 of 5'));
+  assert.ok(html.includes('75.0% of sample charts with values'));
   assert.ok(!html.includes('employee will be stressed'));
 });
 
@@ -56,9 +56,9 @@ test('report excludes unavailable employees without treating them as green and h
 });
 
 test('report rejects inconsistent or invalid calendar data rather than printing misleading totals',()=>{
-  assert.throws(()=>buildCompanyReport({groupName:'x',periods,series,personMonths:people,selectedIndex:3}),/valid calendar month/);
+  assert.throws(()=>buildCompanyReport({groupName:'x',periods,series,personMonths:people,selectedIndex:3}),/Choose a month, then open the summary/);
   const bogus=series.map(x=>({...x,redCount:0}));
-  assert.throws(()=>buildCompanyReport({groupName:'x',periods,series:bogus,personMonths:people,selectedIndex:0}),/does not match/);
+  assert.throws(()=>buildCompanyReport({groupName:'x',periods,series:bogus,personMonths:people,selectedIndex:0}),/do not match/);
 });
 
 test('simultaneous yellow mirrors remain available when a red monthly warning takes priority',()=>{
@@ -68,7 +68,7 @@ test('simultaneous yellow mirrors remain available when a red monthly warning ta
   const result=patternIndicator(annual,month,1,0);
   assert.equal(result.tone,'red');
   assert.ok(result.redReasons.some(x=>x.includes('PME 13/4')));
-  assert.ok(result.yellowReasons.some(x=>x.includes('mirrors')));
+  assert.ok(result.yellowReasons.some(x=>x.includes('end at the same reduced number')));
 });
 
 test('company report escapes user-supplied group titles',()=>{

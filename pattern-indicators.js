@@ -28,18 +28,18 @@ export function annualBars(annual){
   return {topBar:hasPatternPower(annual?.ess)?'red':null,bottomBar:hasPatternPower(annual?.py)?'red':annual?.py?.root===9?'orange':null};
 }
 export function annualChartSummary(annual){
-  if(!annual)return 'Personal chart unavailable.';
-  return `PYE: ${compoundText(annual.ess)}\nCOM: ${compoundText(annual.com)}\nPY: ${compoundText(annual.py)}`;
+  if(!annual)return 'No chart values available.';
+  return `Year essence (PYE): ${compoundText(annual.ess)}\nCombined year (COM): ${compoundText(annual.com)}\nPersonal year (PY): ${compoundText(annual.py)}`;
 }
 export function periodChartSummary(annual,month){
   if(!annual||!month)return annualChartSummary(annual);
   const alerts=timelineCalculations(annual,month).filter(v=>v.active&&v.source!=='COM');
-  return `${annualChartSummary(annual)}\nPM: ${compoundText(month.pm)}\nPME: ${compoundText(month.pme)}\nMCOM: ${compoundText(month.mcom)}\n${alerts.length?'Alerts: '+alerts.map(v=>`${v.source} (${v.markers.join(', ')})`).join('; '):'No compound alerts'}`;
+  return `${annualChartSummary(annual)}\nPersonal month (PM): ${compoundText(month.pm)}\nMonth essence (PME): ${compoundText(month.pme)}\nCombined month (MCOM): ${compoundText(month.mcom)}\n${alerts.length?'Matching number rules: '+alerts.map(v=>`${v.source} (${v.markers.join(', ')})`).join('; '):'No 11, 13 or 16 rule matched'}`;
 }
 
 export function patternIndicator(annual,month,birthMonth,monthIndex){
   if(!annual||!month||!Number.isInteger(birthMonth)||birthMonth<1||birthMonth>12){
-    return {tone:'unavailable',leaf:false,topBar:null,bottomBar:null,reasons:['Personal chart unavailable.']};
+    return {tone:'unavailable',leaf:false,topBar:null,bottomBar:null,reasons:['No chart values available.']};
   }
   const red=[],yellow=[];
   // The month fill represents monthly calculations. Annual signals have their
@@ -48,9 +48,9 @@ export function patternIndicator(annual,month,birthMonth,monthIndex){
     if(hasPatternPower(value))red.push(`${label} ${compoundText(value)} contains 11, 13 or 16`);
   }
   for(const [left,a,right,b] of [['PYE',annual.ess,'PY',annual.py],['PYE',annual.ess,'PM',month.pm],['PME',month.pme,'PY',annual.py],['PME',month.pme,'PM',month.pm]]){
-    if(a?.root>0&&a.root===b?.root)yellow.push(`${left} ${compoundText(a)} mirrors ${right} ${compoundText(b)} (digit ${a.root})`);
+    if(a?.root>0&&a.root===b?.root)yellow.push(`${left} ${compoundText(a)} and ${right} ${compoundText(b)} end at the same reduced number ${a.root}`);
   }
   return {tone:red.length?'red':yellow.length?'yellow':'green',leaf:monthIndex+1>=birthMonth,...annualBars(annual),
     redReasons:red,yellowReasons:yellow,
-    reasons:red.length?red:yellow.length?yellow:['No red or yellow chart rule applies.']};
+    reasons:red.length?red:yellow.length?yellow:['No red or yellow number rule matched.']};
 }

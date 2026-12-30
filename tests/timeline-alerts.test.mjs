@@ -20,7 +20,7 @@ test('12 months match independently checked canonical arithmetic, not annual cop
   }
   // Regression for the exact May screenshot: MCOM 9 is not a compound alert.
   assert.notEqual(patternIndicator(a,a.months[4],12,4).tone,'red');
-  assert.match(periodChartSummary(a,a.months[4]),/MCOM: 9\nNo compound alerts/);
+  assert.match(periodChartSummary(a,a.months[4]),/Combined month \(MCOM\): 9\nNo 11, 13 or 16 rule matched/);
 });
 test('ordered pairs qualify only through actual canonical sum functions',()=>{
   for(const [left,right,marker] of [[7,4,11],[4,7,11],[9,4,13],[4,9,13],[8,5,13],[5,8,13],[9,7,16],[7,9,16],[8,8,16]]){
@@ -71,9 +71,9 @@ test('single-month and consecutive PME indicators never contaminate PM or MCOM r
   let html=renderTimelineSheet(calc);assert.equal(count(html,'PME'),1);assert.equal(count(html,'PM'),0);assert.equal(count(html,'MCOM'),0);
   for(const mi of [3,4])calc.monthly[1].months[mi].pme=reduceWithTrail(11);
   html=renderTimelineSheet(calc);assert.equal(count(html,'PME'),3);assert.equal(count(html,'PM'),0);
-  assert.match(html,/March 2026 · PME: 13\/4 · Alert 13/);
-  assert.match(html,/April 2026 · PME: 11\/2 · Alert 11/);
-  assert.match(html,/May 2026 · PME: 11\/2 · Alert 11/);
+  assert.match(html,/March 2026 · PME: 13\/4 · Matching number rule 13/);
+  assert.match(html,/April 2026 · PME: 11\/2 · Matching number rule 11/);
+  assert.match(html,/May 2026 · PME: 11\/2 · Matching number rule 11/);
 });
 test('different people and changed inputs cannot reuse monthly data; no monthly cache exists',()=>{
   const other={id:'other',FullName:'Amelia Morgan',txtBirthdate:'01-01-1970'};

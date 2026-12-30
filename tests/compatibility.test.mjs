@@ -71,14 +71,14 @@ test('workspace shuffles repeatedly, saves reference and sort, and preserves per
   charts.render(job);assert.equal((host.innerHTML.match(/class="month-cell /g)||[]).length,120);assert.match(host.innerHTML,/compatibility-whole/);assert.doesNotMatch(host.innerHTML,/Sample matching aggregate/);
   charts.handleChange({target:{matches:selector=>selector==='[data-chart-sort]',value:'called'}});assert.equal(job.CompatibilitySort,'whole');
   charts.handleChange({target:{matches:selector=>selector==='[data-chart-sort]',value:'alphabetical'}});assert.equal(job.CompatibilitySort,'alphabetical');
-  for(const id of ['b','c','a']){charts.handleClick({preventDefault:()=>{},target:{closest:()=>({dataset:{chartAction:'reshuffle',person:id}})}});assert.equal(job.ReferencePersonID,id);assert.match(host.innerHTML,/<option value="whole" selected>Full Name · Best to Least/);assert.doesNotMatch(host.innerHTML,/<option value="called"/);assert.equal((host.innerHTML.match(/class="month-cell /g)||[]).length,120);
+  for(const id of ['b','c','a']){charts.handleClick({preventDefault:()=>{},target:{closest:()=>({dataset:{chartAction:'reshuffle',person:id}})}});assert.equal(job.ReferencePersonID,id);assert.match(host.innerHTML,/<option value="whole" selected>Full-name number result \(highest first\)/);assert.doesNotMatch(host.innerHTML,/<option value="called"/);assert.equal((host.innerHTML.match(/class="month-cell /g)||[]).length,120);
     const expected=compareGroup(people.find(p=>p.id===id),people,'whole');
     assert.deepEqual([...host.innerHTML.matchAll(/compatibility-whole" style="width:([^%]+)%/g)].map(m=>Number(m[1])),expected.map(row=>row.comparison.whole));
     assert.deepEqual([...host.innerHTML.matchAll(/compatibility-called" style="width:([^%]+)%/g)].map(m=>Number(m[1])),expected.map(row=>row.comparison.called));
     assert.deepEqual([...host.innerHTML.matchAll(/<tr data-record="([^"]+)"/g)].map(m=>m[1]),expected.map(row=>row.name.toLowerCase()));
   }
   create().render(job);assert.match(host.innerHTML,/<option value="whole" selected>/);assert.equal(saves,5);
-  charts.personMenu('b');assert.match(dialog,/Full Lettrology Compatibility Breakdown/);assert.match(dialog,/Shuffle to this person/);
+  charts.personMenu('b');assert.match(dialog,/Show all sample number calculations/);assert.match(dialog,/as comparison reference/);
   assert.equal(buildPersonChart(people[0],2026,0).report.fullLettersTotal,formatCompound(buildCompatibilityIdentity(people[0]).positions.whole));
 });
 
@@ -92,8 +92,8 @@ test('summary graph uses overall weighted results and numeric details contain no
  const before=compareGroup(people[0],people),after=compareGroup(people[1],people);
  for(const rows of [before,after]){const graph=overallGraph(rows,'Reference',v=>v);for(const row of rows)assert.ok(graph.includes(`height:${row.comparison.forward.overall}%`));assert.equal((graph.match(/overall-person-column/g)||[]).length,2);}
  const c=before[0].comparison,details=compatibilityDetails(c,'Alex','Sarah',v=>v);
- assert.doesNotMatch(details,/description|personality|relationship|appreciates|not been supplied/i);
- assert.match(details,/Overall · For Alex/);
+ assert.doesNotMatch(details,/description|personality|appreciates|not been supplied/i);
+ assert.match(details,/Combined math result · For Alex/);assert.match(details,/They are not a measurement of workplace performance/);
 });
 
 test('weighted name coefficients and exact directional fixture preserve raw and overall scores',()=>{
@@ -122,6 +122,6 @@ test('weighted bars retain precise fill widths and display exactly one decimal p
  assert.ok(html.includes('width:88.75%'));assert.ok(html.includes('88.8%'));assert.ok(html.includes('95.0%'));
  assert.equal(percent(88.75),'88.8%');assert.equal(percent(80),'80.0%');assert.equal(c.whole,88.75);
  assert.equal(percent(77.04999999999998),'77.1%');
- assert.match(details,/Weighted, name-centered compatibility scores/);assert.match(details,/Direct Whole-to-Whole · For Reference: 95.0%/);
- assert.match(details,/Whole Name weighted terms/);assert.match(details,/Called Name weighted terms/);
+ assert.match(details,/These bars show the model’s comparison with/);assert.match(details,/Full-name numbers compared · For Reference: 95.0%/);
+ assert.match(details,/Full-name calculation details/);assert.match(details,/Daily-name calculation details/);
 });

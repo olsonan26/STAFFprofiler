@@ -3,7 +3,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const projectRoot=path.dirname(fileURLToPath(import.meta.url));
-const root=process.argv.includes('--production')?path.join(projectRoot,'dist'):projectRoot;
+const privatePreview=process.argv.includes('--private-preview');
+const ownerReview=process.argv.includes('--owner-review');
+const root=path.join(projectRoot,privatePreview?'dist-private':ownerReview?'dist-owner-review':'dist');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const server=http.createServer(async(req,res)=>{
  try {

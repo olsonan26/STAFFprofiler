@@ -1,3 +1,7 @@
+# Actual Staff Profiler — private owner review
+
+This branch retains the original workspace, forms, company/team routes, report renderer, date-based readings and design. The updated review is owner-only and fictional-only. See [scope and build gates](docs/owner-review.md). The default public build deliberately serves only a closed review notice. The actual version is available locally with `npm run preview:owner-review`. Never deploy `dist-owner-review` to a public web host.
+
 # Staff Profiler
 
 A redesigned client and people workspace with preserved Staff Profiler workflows, a ten-step interactive tutorial, and personal chart calculations from the user's LFS-SOFTWARE repository.

@@ -60,12 +60,14 @@ test('report rendering escapes identities and narrative, preserves full library 
   assert.equal((html.match(/id="report-section-\d"/g)||[]).length,9);
   assert.match(html,/data-chart-action="print-report"/);
   assert.doesNotMatch(html,/data-chart-action="description-library"/,'full library is administrator-only');
-  assert.match(renderPersonReport(report,esc,{canBrowseDescriptions:true}),/data-chart-action="description-library">Other insights/);
+  assert.match(renderPersonReport(report,esc,{canBrowseDescriptions:true,canVerifyTimeline:true}),/data-chart-action="description-library">Browse private source archive/);
   assert.match(html,/data-chart-action="update-report-year"/);
   const library=renderDescriptionLibrary('Hearts desire',1,esc);
   assert.match(library,/Emotional Drivers/);assert.match(library,/data-description-category/);
-  assert.match(renderDescriptionLibrary('unknown',999,esc),/First Name Number · 1/);
-  assert.match(library,/Source reference — not a personal assessment/);
+  const unavailable=renderDescriptionLibrary('unknown',999,esc);
+  assert.match(unavailable,/unknown · 999/);assert.match(unavailable,/There is no saved reading/);
+  assert.doesNotMatch(unavailable,/First Name Number · 1/);
+  assert.match(library,/Private source archive. Not a personal assessment/);
 });
 
 test('personal descriptions exclude sensitive health inferences while complete references retain source passages',()=>{
@@ -85,7 +87,7 @@ test('every explorer year reuses canonical monthly colors, birthday leaves and s
     assert.deepEqual(item.months,annual.months.map((month,index)=>patternIndicator(annual,month,1,index)));
     assert.equal(item.attention,bands.topBar==='red'||bands.bottomBar==='red'||item.months.some(month=>month.tone==='red'));
   }
-  const html=renderReportYearExplorer(explorer,esc);
+  const html=renderReportYearExplorer(explorer,esc,{canVerifyTimeline:true});
   assert.equal((html.match(/data-chart-action="report-explore-year"/g)||[]).length,13);
   assert.equal((html.match(/class="year-month /g)||[]).length,156);
   assert.match(html,/data-year="2013"/);assert.match(html,/data-year="2039"/);
@@ -106,8 +108,8 @@ test('year bounds and incomplete identities never produce invented colors or des
 
 test('selected year narratives stay ordered PYE, PY, COM and are independent of the main report year',()=>{
   const selected=buildPersonReport(person,2028),html=renderReportYearInsights(selected,esc);
-  assert.ok(html.indexOf('Present attitude toward life')<html.indexOf('Annual trends'));
-  assert.ok(html.indexOf('Annual trends')<html.indexOf('Approaching the year'));
+  assert.ok(html.indexOf('How I feel about this year')<html.indexOf('What I want to notice this year'));
+  assert.ok(html.indexOf('What I want to notice this year')<html.indexOf('How I want to approach the year'));
   for(const section of selected.sections.filter(section=>section.annual))assert.ok(html.includes(esc(section.description.text.split(/\n\s*\n/).at(-1).trim())));
   assert.match(html,/2028/);assert.match(html,/close-report-year/);
   const report=renderPersonReport(buildPersonReport(person,2026),esc);
@@ -121,13 +123,42 @@ test('selected year narratives stay ordered PYE, PY, COM and are independent of 
 test('print preview contains all nine narratives in an uncluttered branded document',()=>{
   const report=buildPersonReport(person,2026),html=renderPrintablePersonReport(report,esc);
   assert.equal((html.match(/class="report-section"/g)||[]).length,9);
-  assert.match(html,/STAFF PROFILER/);assert.match(html,/PERSON REPORT · 2026/);
+  assert.match(html,/STAFF PROFILER/);assert.match(html,/REFLECTION REPORT · 2026/);
   assert.match(html,/print-report-now/);assert.match(html,/back-to-report/);
   assert.doesNotMatch(html,/report-year-explorer|Description sources|<input|<select/);
-  const annualTitles=['Present attitude toward life','Annual trends','Approaching the year'];
+  const annualTitles=['How I feel about this year','What I want to notice this year','How I want to approach the year'];
   for(const rendered of [html,renderPersonReport(report,esc)]){
     assert.ok(rendered.indexOf(annualTitles[0])<rendered.indexOf(annualTitles[1]));
     assert.ok(rendered.indexOf(annualTitles[1])<rendered.indexOf(annualTitles[2]));
   }
   for(const section of report.sections)assert.ok(html.includes(esc(section.description.text.split(/\n\s*\n/).at(-1).trim())));
+});
+
+test('private reflection questions are visible, source writing is separated, archive keys are stable',()=>{
+  const html=renderPersonReport(buildPersonReport(person,2026),esc,{canBrowseDescriptions:true,canVerifyTimeline:true});
+  assert.match(html,/Try this question:/);
+  assert.equal((html.match(/Try this question:/g)||[]).length,9);
+  assert.match(html,/REPORT DESCRIPTION/);
+  assert.match(html,/not as facts, predictions, or a basis for employment decisions/);
+  assert.doesNotMatch(html,/<h4>Performance Expectations<\/h4>|<h4>Potential Undesirable Qualities for Reference Checks<\/h4>/);
+  const print=renderPrintablePersonReport(buildPersonReport(person,2026),esc);
+  assert.match(print,/Keep this copy private/);
+  const source=renderDescriptionLibrary('Stack - Mini Com',1,esc);
+  assert.match(source,/value="Stack - Mini Com" selected>Year approach \(short reading\) \(Stack - Mini Com\)/);
+  assert.match(source,/Private source archive. Not a personal assessment./);
+  const explorer=renderReportYearExplorer(buildReportYearExplorer(person,2026),esc,{canVerifyTimeline:true});
+  assert.match(explorer,/Highlights reflect calculation rules, not danger or outcomes/);
+});
+
+test('standard fictional report never exposes practitioner labels, number-pattern classes or archive buttons',()=>{
+  const report=buildPersonReport(person,2026),html=renderPersonReport(report,esc,{canBrowseDescriptions:true});
+  assert.equal((html.match(/Try this question:/g)||[]).length,9);
+  assert.match(html,/Fictional personal report/);
+  assert.doesNotMatch(html,/private source topic|description-library|has-year-alert|band-red|tone-red|is-leaf|Number trail includes/);
+  assert.match(html,/Browse years and months/);
+  const annual=renderReportYearInsights(report,esc);
+  assert.doesNotMatch(annual,/<span class="eyebrow">Personal Year Essence/);
+  const printed=renderPrintablePersonReport(report,esc);
+  assert.doesNotMatch(printed,/Born 29-01-1970/);
+  assert.match(printed,/Keep this copy private/);
 });

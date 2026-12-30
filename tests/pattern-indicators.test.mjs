@@ -29,7 +29,7 @@ test('PYE top and PY bottom bars follow independent annual compounds; leaves fol
   for(const py of [9,18,11,29,13,49,16,79])for(let month=0;month<12;month++)assert.equal(Boolean(patternIndicator(annual(3,py),monthly(),3,month).bottomBar),true);
   assert.equal(patternIndicator(annual(11,4),monthly(),3,2).bottomBar,null);
   for(const birthday of [1,3,6,12])for(let month=0;month<12;month++)assert.equal(patternIndicator(annual(),monthly(),birthday,month).leaf,month+1>=birthday);
-  assert.deepEqual(patternIndicator(null,null,null,0),{tone:'unavailable',leaf:false,topBar:null,bottomBar:null,reasons:['Personal chart unavailable.']});
+  assert.deepEqual(patternIndicator(null,null,null,0),{tone:'unavailable',leaf:false,topBar:null,bottomBar:null,reasons:['No chart values available.']});
 });
 
 function workspace(person){
@@ -65,7 +65,7 @@ test('jobs without matching results still render actual chart indicators and no 
 test('annual summary matches requested 38/11/2, 51/6, 13/4 example without arithmetic',()=>{
   const a=annual(38,13,51);
   assert.deepEqual(annualBars(a),{topBar:'red',bottomBar:'red'});
-  assert.equal(annualChartSummary(a),'PYE: 38/11/2\nCOM: 51/6\nPY: 13/4');
+  assert.equal(annualChartSummary(a),'Year essence (PYE): 38/11/2\nCombined year (COM): 51/6\nPersonal year (PY): 13/4');
   assert.deepEqual(annualBars(annual(3,18)),{topBar:null,bottomBar:'orange'});
   assert.deepEqual(annualBars(annual(2,4,11)),{topBar:null,bottomBar:null});
 });

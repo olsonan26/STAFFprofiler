@@ -4,9 +4,10 @@ import {fileURLToPath} from 'node:url';
 import './compile-engine.mjs';
 
 const root=path.dirname(fileURLToPath(import.meta.url));
-const output=path.join(root,'dist');
+if(!process.argv.includes('--private'))throw Error('Use npm run build for the public fictional review. The legacy workspace is local/private only.');
+const output=path.join(root,'dist-private');
 const files=[
-  'index.html','app.js','charts.js','compatibility.js','compatibility-view.js','pattern-indicators.js','chart-markers.js','pressure-index.js','pressure-dashboard.js','company-report.js','flagged-month-report.js','personal-chart.js','person-report.js','report-descriptions.js','report-periods.js','compact-report-descriptions.js','timeline-sheet.js','chart-data.js','blennerhassett-staff.js','world-leaders-staff.js','nz-political-watch-staff.js','pmei.js','app.css','design.css','timeline-sheet.css','pressure-dashboard.css','workspace.js','tutorial.js','tutorial-content.js','icons.js','assets/chart-engine.js','templates.json','presets.json',
+  'index.html','app.js','workspace-source.js','charts.js','compatibility.js','compatibility-view.js','pattern-indicators.js','chart-markers.js','pressure-index.js','pressure-dashboard.js','company-report.js','flagged-month-report.js','personal-chart.js','person-report.js','report-descriptions.js','report-periods.js','compact-report-descriptions.js','timeline-sheet.js','chart-data.js','blennerhassett-staff.js','world-leaders-staff.js','nz-political-watch-staff.js','pmei.js','app.css','design.css','timeline-sheet.css','pressure-dashboard.css','workspace.js','ui-copy.js','tutorial.js','tutorial-content.js','icons.js','assets/chart-engine.js','templates.json','presets.json',
   'assets/source.css','assets/fontawesome.woff2',
   'assets/icons/staffprofiler6_white.svg'
 ];
@@ -29,7 +30,7 @@ const contents=await Promise.all(files.map(file=>fs.readFile(path.join(root,file
 for(const filename of ['templates.json','presets.json']) {
   JSON.parse(contents[files.indexOf(filename)].toString('utf8'));
 }
-if(path.resolve(output)!==path.resolve(root,'dist') || path.dirname(output)!==root) {
+if(path.resolve(output)!==path.resolve(root,'dist-private') || path.dirname(output)!==root) {
   throw new Error('Build output must be the project dist directory.');
 }
 await fs.rm(output,{recursive:true,force:true});
@@ -38,4 +39,4 @@ for(let i=0;i<files.length;i++) {
   await fs.mkdir(path.dirname(destination),{recursive:true});
   await fs.writeFile(destination,contents[i]);
 }
-console.log(`Built ${files.length} static files in dist. No environment variables required.`);
+console.log(`Built ${files.length} legacy local files in dist-private. No environment variables required.`);

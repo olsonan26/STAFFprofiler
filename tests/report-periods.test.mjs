@@ -69,8 +69,8 @@ test('missing identities do not fabricate periods; rendered text is escaped and 
   assert.ok(missing.error);assert.ok(missing.sections.every(s=>s.description.text===null));
   const period=buildReportPeriod(person,2026,3);period.sections[0].description.text='<script>alert(1)</script>';
   const html=renderReportPeriod(period,esc,true);
-  assert.doesNotMatch(html,/<script>/);assert.match(html,/&lt;script&gt;/);assert.match(html,/Pinned · close with ×/);assert.match(html,/Close period insights/);
-  assert.match(renderReportPeriod(period,esc,false),/Preview · click the tile/);
+  assert.doesNotMatch(html,/<script>/);assert.match(html,/&lt;script&gt;/);assert.match(html,/Click × to close this reading/);assert.match(html,/Close reflection/);
+  assert.match(renderReportPeriod(period,esc,false),/Preview. Select this date/);
 });
 
 test('every year exposes twelve accessible month buttons while keeping canonical colors',()=>{
@@ -82,3 +82,22 @@ test('every year exposes twelve accessible month buttons while keeping canonical
   assert.doesNotMatch(narrow,/data-year="1962"/);
 });
 
+
+test('private month/year reading topics ask about experience, not predictions',()=>{
+  for(const month of [null,4]){
+    const period=buildReportPeriod(person,2026,month);
+    const html=renderReportPeriod(period,esc,true);
+    assert.equal((html.match(/Try this question:/g)||[]).length,3);
+    assert.match(html,/not a fact, forecast, or job assessment/);
+    assert.doesNotMatch(html,/<h4>Predictive Drivers<\/h4>|<h4>Monthly Projections<\/h4>/);
+  }
+});
+
+test('neutral month and year reading displays the same source prose without technical source labels',()=>{
+  for(const month of [null,4]){
+    const period=buildReportPeriod(person,2026,month),html=renderReportPeriod(period,esc,true);
+    assert.equal((html.match(/Try this question:/g)||[]).length,3);
+    assert.doesNotMatch(html,/private source topic/);
+    assert.match(renderReportPeriod(period,esc,true,{canVerifyTimeline:true}),/private source topic/);
+  }
+});

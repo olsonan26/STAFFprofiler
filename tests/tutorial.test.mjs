@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {RESULTS_GUIDE,tutorialSteps,createTutorial,renderGuideLesson} from '../tutorial.js';
+import {RESULTS_GUIDE,PUBLIC_GUIDE,tutorialSteps,createTutorial,renderGuideLesson} from '../tutorial.js';
 import {REPORT_SECTIONS} from '../person-report.js';
 import {readFileSync} from 'node:fs';
 
@@ -33,19 +33,20 @@ test('every dashboard and workspace lesson teaches meaning, use, an example and 
     assert.ok(step.sections?.length>=4,step.title);
     const text=step.sections.flatMap(section=>[...(section.paragraphs||[]),...(section.items||[])]).join(' ');
     assert.ok(text.split(/\s+/).length>=90,step.title+' needs a substantive beginner explanation');
-    assert.ok(step.sections.some(section=>section.heading==='Try this example'),step.title);
+    assert.ok(step.sections.some(section=>section.heading==='Example'),step.title);
     const html=renderGuideLesson(step);
     assert.ok(html.includes('guide-lesson-section'),step.title);
   }
 });
 
 test('all personal report contents and period/reference/print controls have dedicated lessons',()=>{
+  const plain={first:'First impressions I notice',called:'How I come across',whole:'How I approach things',heart:'What matters to me',day:'Habits I notice',birth:'Strengths I choose to build',ess:'How I feel about this year',py:'What I want to notice this year',com:'How I want to approach the year'};
   for(const section of REPORT_SECTIONS){
-    assert.ok(RESULTS_GUIDE.some(step=>step.title.startsWith('Report: '+section.title)),section.title);
+    assert.ok(RESULTS_GUIDE.some(step=>step.title==='Report: '+plain[section.key]),section.key);
   }
   const text=RESULTS_GUIDE.map(step=>JSON.stringify(step)).join(' ');
   for(const label of ['Category','Number','Report year','Update report','Predictive Drivers','Monthly Projections','Chart size','Explore by age','Print / Save as PDF'])assert.ok(text.includes(label),label);
-  assert.match(text,/Complete original interpretations for general reference\./);
+  assert.match(text,/Choose a topic and number to see its saved wording\./);
   assert.match(text,/31\.25%/);
   assert.match(text,/3 through selected month/);
   assert.match(text,/channel-based formula/);
@@ -59,7 +60,7 @@ test('shared detailed explanations render safely in both tour and Help',()=>{
   assert.match(workspace,/renderGuideLesson\(step\)/,'Help must retain full lesson content rather than only the brief introduction');
   const {tour,host}=setup();tour.start('results');
   assert.match(host.innerHTML,/class="tour-reading" role="region" tabindex="0"/);
-  assert.match(host.innerHTML,/What it means/);assert.match(host.innerHTML,/Try this example/);
+  assert.match(host.innerHTML,/What this shows/);assert.match(host.innerHTML,/Example/);
 });
 
 function setup({path='/jobs/real/results',client='mine',jobs=[{id:'real',client:'mine'}]}={}){
@@ -82,12 +83,12 @@ function setup({path='/jobs/real/results',client='mine',jobs=[{id:'real',client:
 
 test('section tour stays in its real client and job, supports topics/back and restores its view on exit',()=>{
   const {db,before,tour,host,ring,navigation,clicks,action,jump}=setup();
-  tour.start('results');assert.match(host.innerHTML,/PEOPLE &amp; PATTERNS GUIDE/);
+  tour.start('results');assert.match(host.innerHTML,/PRIVATE CHART TOUR/);
   assert.deepEqual(navigation,[],'next topics must not repeatedly navigate and reset the current job');
   assert.match(ring.style.cssText,/width:981px;height:581px/,'spotlight is clipped to the viewport');
   const peopleIndex=RESULTS_GUIDE.findIndex(step=>step.view==='people');jump(peopleIndex);
-  assert.ok(clicks.includes('pressure-people'));assert.match(host.innerHTML,/Investigate the selected month/);
-  action('previous');assert.match(host.innerHTML,/Show calculation details when permitted/);
+  assert.ok(clicks.includes('pressure-people'));assert.match(host.innerHTML,/Review one month in detail/);
+  action('previous');assert.match(host.innerHTML,/See calculation details/);
   jump(RESULTS_GUIDE.length-1);action('next');
   assert.equal(tour.active(),false);assert.equal(host.innerHTML,'');assert.deepEqual(db,before);
   assert.deepEqual(navigation,['/jobs/real/results']);
@@ -99,4 +100,11 @@ test('workspace tour can show an available job without assuming a demo ID and Es
   jump(6);assert.equal(db.activeClient,'other');assert.equal(navigation.at(-1),'/jobs/remote-job/results');
   keys.keydown({key:'Escape',preventDefault(){}});
   assert.deepEqual(db,before);assert.equal(navigation.at(-1),'/staff');assert.equal(tour.active(),false);
+});
+
+test('public tutorial stays on original sample company/team/report routes and excludes numeric controls',()=>{
+ assert.deepEqual(PUBLIC_GUIDE.map(x=>x.path),['/','/clients','/staff','/sample-reports']);
+ const text=PUBLIC_GUIDE.map(x=>x.text).join(' ');
+ assert.doesNotMatch(text,/PYE|PME|MCOM|compatibility score|Show calculation details/);
+ assert.match(text,/fictional information/);
 });

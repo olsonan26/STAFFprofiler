@@ -2,7 +2,7 @@ import {buildPersonChart,formatCompound} from './assets/chart-engine.js';
 import {compoundAlert} from './pattern-indicators.js';
 
 const SIGNIFICANT=new Set(['A','J','S']);
-export const toneLabel=tone=>tone==='yellow'?'Amber':tone==='red'?'Red':tone==='green'?'Green':'Unavailable';
+export const toneLabel=tone=>tone==='yellow'?'Yellow rule':tone==='red'?'Red rule':tone==='green'?'No red or yellow rule':'No chart data';
 
 // Letter markers follow the displayed StudentTimeline rows, not annual essence inputs.
 export function annualMarkers(calc,year){
@@ -29,8 +29,8 @@ export function personAnnualMarkers(person,year=new Date().getFullYear()){
   try{return annualMarkers(buildPersonChart(person,year,0),year);}catch{return null;}
 }
 
-export const bandLabel=group=>({both:'PYE + PY bars',pye:'PYE top bar',py:'PY bottom bar',none:'No annual 11 / 13 / 16 bars'})[group]||'Annual data unavailable';
-export const letterLabel=group=>({both:'First + surname A/J/S',first:'First-name A/J/S',surname:'Surname A/J/S',middle:'Middle-name A/J/S only',none:'No active A/J/S'})[group]||'Letter data unavailable';
+export const bandLabel=group=>({both:'Both year-number bars',pye:'Top year-essence bar (PYE)',py:'Bottom personal-year bar (PY)',none:'Neither year-number path includes 11, 13 or 16'})[group]||'No year chart values available';
+export const letterLabel=group=>({both:'A, J or S in first and last name cycles',first:'A, J or S in first-name cycle',surname:'A, J or S in last-name cycle',middle:'A, J or S only in middle-name cycle',none:'No A, J or S in name cycles'})[group]||'No letter-cycle data available';
 export function matchesReview(signal,{color='all',annual='all',letters='all'}={}){
   if(!signal)return color==='all'&&annual==='all'&&letters==='all';
   const marker=signal.annualMarkers;
@@ -50,16 +50,16 @@ export function monthlyColorRun(months,index){
 }
 
 export function markerSummary(markers){
-  if(!markers)return 'Annual chart markers unavailable';
+  if(!markers)return 'No year-number rules available';
   const bars=[markers.pye.active?'PYE '+markers.pye.value:null,markers.py.active?'PY '+markers.py.value:null].filter(Boolean);
-  const letters=markers.letters.map(value=>`${value.position==='first'?'First name':value.position==='surname'?'Surname':'Middle name '+value.line}: ${value.letter} (${value.trail})`);
-  return [bars.length?bars.join(' · '):'No annual 11 / 13 / 16 bars',letters.length?letters.join(' · '):'No active A/J/S letters'].join(' | ');
+  const letters=markers.letters.map(value=>`${value.position==='first'?'First name':value.position==='surname'?'Last name':'Middle name '+value.line}: ${value.letter} (${value.trail})`);
+  return [bars.length?bars.join(' · '):'Neither year-number path includes 11, 13 or 16',letters.length?letters.join(' · '):'No A, J or S in this year’s name cycles'].join(' | ');
 }
 
 export function renderAnnualMarkers(markers,esc){
   if(!markers)return '';
-  const letters=markers.letters.map(value=>`<li><strong>${esc(value.letter)} (${esc(value.trail)})</strong> · ${esc(value.position==='first'?'First name':value.position==='surname'?'Surname':'Middle name')} · ${esc(value.name)}</li>`).join('');
-  return `<section class="annual-marker-card${markers.pair?' marker-paired':''}" aria-label="Annual chart markers"><h3>Chart markers · ${markers.year}</h3><p>${esc(bandLabel(markers.bandGroup))} · PYE ${esc(markers.pye.value)} · PY ${esc(markers.py.value)}</p>${letters?`<h4>A/J/S letter-cycle markers</h4><p>${esc(letterLabel(markers.letterGroup))}${markers.pair?' · Paired '+esc(markers.pair.label):''} · Age ${markers.age}</p><ul>${letters}</ul><p class="marker-context">These are symbolic change markers from the displayed letter cycles. A routine, open-ended check-in can invite them to discuss their goals or support needs; the letters do not establish productivity, distress, or plans to leave.</p>`:'<p>No active A/J/S letters in the displayed name rows for this year.</p>'}</section>`;
+  const letters=markers.letters.map(value=>`<li><strong>${esc(value.letter)} (${esc(value.trail)})</strong> · ${esc(value.position==='first'?'First name':value.position==='surname'?'Last name':'Middle name')} · ${esc(value.name)}</li>`).join('');
+  return `<section class="annual-marker-card${markers.pair?' marker-paired':''}" aria-label="Year-number and letter rules"><h3>Number rules for ${markers.year}</h3><p>${esc(bandLabel(markers.bandGroup))} · PYE ${esc(markers.pye.value)} · PY ${esc(markers.py.value)}</p>${letters?`<h4>A, J and S in name cycles</h4><p>${esc(letterLabel(markers.letterGroup))}${markers.pair?' · Both name ends: '+esc(markers.pair.label):''} · Age ${markers.age}</p><ul>${letters}</ul><p class="marker-context">These are number rules from the name-letter cycle. They cannot tell you how someone is doing, what they plan, or whether they need support. A private reflection is optional; managers should offer the same check-in to everyone.</p>`:'<p>No A, J or S in this year’s name cycles in the displayed name rows for this year.</p>'}</section>`;
 }
 
 export function reviewGroup(signal,group){
@@ -69,11 +69,11 @@ export function reviewGroup(signal,group){
 
 export function reviewControls(review,periods,index,esc){
   const select=(key,label,choices)=>`<label>${label}<select data-chart-review-${key} aria-label="${label}">${choices.map(([value,title])=>`<option value="${value}" ${review[key]===value?'selected':''}>${title}</option>`).join('')}</select></label>`;
-  return `<div class="chart-review-controls"><label>Review month<select data-chart-review-period aria-label="Review month">${periods.map((period,i)=>`<option value="${i}" ${i===index?'selected':''}>${esc(new Date(period.year,period.monthIndex,1).toLocaleDateString('en',{month:'long',year:'numeric'}))}</option>`).join('')}</select></label>`+
-    select('color','Monthly colour',[['all','All colours'],['red','Red only'],['yellow','Amber only'],['green','Green only'],['elevated','Red + Amber']])+
-    select('annual','Annual bars',[['all','All annual patterns'],['any','Any 11 / 13 / 16 bar'],['pye','PYE top bar'],['py','PY bottom bar'],['both','Both top and bottom'],['none','No 11 / 13 / 16 bars']])+
-    select('letters','A/J/S letters',[['all','All letter patterns'],['any','Any A/J/S'],['first','First name'],['surname','Surname'],['both','First + surname'],['paired-as','A + S at name ends'],['repeated','Same letter at both ends'],['middle','Middle only'],['none','No A/J/S']])+
-    select('display','Display people',[['highlight','Highlight matches'],['only','Only matching people']])+
-    select('emphasis','Marker emphasis',[['normal','Standard'],['paired','Emphasize paired name ends']])+
-    select('group','Group people',[['none','Keep compatibility order'],['color','Monthly colour'],['annual','Annual bars'],['letters','A/J/S position']])+`<p>Filters use the selected month and its year. The company average still includes the complete comparison population.</p></div>`;
+  return `<div class="chart-review-controls"><label>Choose month<select data-chart-review-period aria-label="Choose month">${periods.map((period,i)=>`<option value="${i}" ${i===index?'selected':''}>${esc(new Date(period.year,period.monthIndex,1).toLocaleDateString('en',{month:'long',year:'numeric'}))}</option>`).join('')}</select></label>`+
+    select('color','Month number rule',[['all','All number rules'],['red','Red rule only'],['yellow','Yellow rule only'],['green','No red or yellow rule'],['elevated','Red or yellow rule']])+
+    select('annual','Year-number bars',[['all','All year number rules'],['any','Either year path includes 11, 13 or 16'],['pye','Top year-essence bar (PYE)'],['py','Bottom personal-year bar (PY)'],['both','Both year-number bars'],['none','Neither year-number rule']])+
+    select('letters','Name cycle letters A, J, S',[['all','All name cycles'],['any','Any A, J or S'],['first','First name'],['surname','Last name'],['both','First and last name'],['paired-as','A and S at first and last name ends'],['repeated','Same letter at first and last name ends'],['middle','Middle name only'],['none','No A, J or S']])+
+    select('display','Show sample charts',[['highlight','Highlight matching number rules'],['only','Only matching sample charts']])+
+    select('emphasis','Highlight number rules',[['normal','Normal display'],['paired','Highlight letters at both name ends']])+
+    select('group','Group sample charts',[['none','Keep current sample order'],['color','Month number rule'],['annual','Year-number bars'],['letters','Letter-cycle location']])+`<p>Filters use this month and year. The sample average still includes all charts with values.</p></div>`;
 }

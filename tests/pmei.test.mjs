@@ -64,7 +64,7 @@ test('missing names stay empty without fabricated minimum widths', () => {
     assert.equal(result.totalLetters, 0);
     assert.deepEqual(counts(result), [0, 0, 0, 0]);
     assert.deepEqual(percentages(result), [0, 0, 0, 0]);
-    assert.match(composition(result), /PMEI unavailable/);
+    assert.match(composition(result), /Letter counts are unavailable/);
   }
 });
 

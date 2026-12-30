@@ -26,11 +26,11 @@ test('monthly report reuses the exact triggered PM PME and MCOM alerts and exist
   }
   assert.deepEqual(report.markers,[...new Set(signal.monthlyAlerts.flatMap(x=>x.markers))].sort((a,b)=>a-b));
   assert.deepEqual(report.annualSections.map(s=>s.key),['ess','py','com']);
-  const html=renderFlaggedMonthReport(report,esc);
+  const html=renderFlaggedMonthReport(report,esc,{canVerifyTimeline:true});
   assert.deepEqual([...html.matchAll(/class="flagged-month-source">(.*?)<\/span>/g)].map(match=>match[1]),['PME','PM','MCOM']);
-  assert.match(html,/Why this month was flagged/);
-  assert.match(html,/What the percentage means/);
-  assert.match(html,/Monthly background|Annual background/);
+  assert.match(html,/Why these numbers are highlighted/);
+  assert.match(html,/How this model percentage is calculated/);
+  assert.match(html,/Saved yearly reflection topics/);
   assert.match(html,/data-chart-action="report"/);
   assert.match(html,/data-chart-action="chart"/);
   assert.ok(html.includes('Monthly Lettrology')||html.includes('MONTHLY LETTROLOGY'));
@@ -40,10 +40,28 @@ test('monthly report reuses the exact triggered PM PME and MCOM alerts and exist
 test('red month interpretation preserves the month, protects data and rejects mismatched people or periods',()=>{
   const {period,signal}=example();
   const altered={...person,CountryLocation:'<img src=x onerror=alert(1)>'};
-  const html=renderFlaggedMonthReport(buildFlaggedMonthReport(altered,period,signal),esc);
+  const html=renderFlaggedMonthReport(buildFlaggedMonthReport(altered,period,signal),esc,{canVerifyTimeline:true});
   assert.doesNotMatch(html,/<img src=/);
   assert.match(html,/&lt;img/);
   assert.throws(()=>buildFlaggedMonthReport(person,{...period,year:2025},signal),/does not match/);
   assert.throws(()=>buildFlaggedMonthReport({...person,id:'other'},period,signal),/does not match/);
   assert.throws(()=>buildFlaggedMonthReport(person,{...period,monthIndex:12},signal),/valid person and calendar month/);
+});
+
+test('private calculation study separates generic reflection questions from number rules',()=>{
+  const {period,signal}=example();
+  const report=buildFlaggedMonthReport(person,period,signal);
+  const html=renderFlaggedMonthReport(report,esc,{canVerifyTimeline:true});
+  assert.match(html,/These questions are the same for any month and are not chosen by the numbers/);
+  assert.match(html,/must not be used to compare, rank or make decisions about people/);
+  assert.doesNotMatch(html,/Monthly pattern-pressure index|Red warning|Why this month was flagged/);
+  assert.match(html,/What actually happened this month\?/);
+  assert.equal(html,renderFlaggedMonthReport({...report,questions:[]},esc,{canVerifyTimeline:true}));
+});
+
+test('plain fictional month view hides calculation and identity controls',()=>{
+  const {period,signal}=example(),report=buildFlaggedMonthReport(person,period,signal);
+  const html=renderFlaggedMonthReport(report,esc);
+  assert.equal((html.match(/Try this question:/g)||[]).length,3);
+  assert.doesNotMatch(html,/flagged-month-code|pressure-pill|flagged-month-source|Calculation-rule share|private source topic|data-chart-action="chart"|Oliver Lewis|12-12-1981/);
 });

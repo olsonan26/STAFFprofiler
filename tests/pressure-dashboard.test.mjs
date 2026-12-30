@@ -31,10 +31,10 @@ test('month investigation isolates amber and green and reports complete colour r
   const props={series:[0,1,2].map(i=>aggregatePressureMonth(rows.map(row=>row.months[i]))),personMonths:rows,periods:[0,1,2].map(monthIndex=>({year:2026,monthIndex})),selectedIndex:1,esc:String};
   const amber=pressureFocus({...props,filter:'yellow'});
   assert.match(amber,/data-review-person="a"/);assert.doesNotMatch(amber,/data-review-person="b"/);
-  assert.match(amber,/2 Amber months · January 2026–February 2026/);
+  assert.match(amber,/2 months with Yellow rule · January 2026–February 2026/);
   const green=pressureFocus({...props,filter:'green'});
   assert.match(green,/data-review-person="b"/);assert.doesNotMatch(green,/data-review-person="a"/);
-  assert.match(green,/3 Green months · January 2026–March 2026/);
+  assert.match(green,/3 months with No red or yellow rule · January 2026–March 2026/);
 });
 
 test('colour shares use every eligible monthly cell and retain the original average',()=>{
@@ -42,17 +42,17 @@ test('colour shares use every eligible monthly cell and retain the original aver
   const props={series,periods:[{year:2026,monthIndex:0}],selectedIndex:0,esc:String,metric:'colors'};
   const before=structuredClone(series);
   const green=pressureGraphRow({...props,colors:['green']});
-  assert.match(green,/Green 2 \/ 4 \(50.0%\)/);
+  assert.match(green,/No red or yellow rule 2 \/ 4 \(50.0%\)/);
   assert.match(green,/pressure-color-green" style="height:50%"/);
   assert.doesNotMatch(green,/pressure-color-segment pressure-color-red/);
   assert.match(green,/<strong>31.3%<\/strong>/);
   const all=pressureGraphRow({...props,colors:['red','yellow','green']});
-  assert.match(all,/Red 1 \/ 4 \(25.0%\).*Amber 1 \/ 4 \(25.0%\).*Green 2 \/ 4 \(50.0%\)/);
+  assert.match(all,/Red rule 1 \/ 4 \(25.0%\).*Yellow rule 1 \/ 4 \(25.0%\).*No red or yellow rule 2 \/ 4 \(50.0%\)/);
   assert.equal((all.match(/pressure-color-segment/g)||[]).length,3);
-  assert.match(all,/1 missing/);
+  assert.match(all,/1 records missing/);
   assert.deepEqual(series,before);
   const empty=pressureGraphRow({...props,series:[aggregatePressureMonth([null])],colors:['green']});
-  assert.match(empty,/Green 0 \/ 0 \(Unavailable\)/);
+  assert.match(empty,/No red or yellow rule 0 \/ 0 \(Not available\)/);
   assert.doesNotMatch(empty,/NaN|Infinity/);
 });
 
@@ -103,14 +103,14 @@ test('overview includes computed pressure chart aligned inside the existing 60-m
   const {host}=setup();
   const html=host.innerHTML;
   assert.match(html,/class="company-pressure-row"/);
-  assert.match(html,/Company<br>Pattern Pressure/);
-  assert.match(html,/Monthly concentration of existing Lettrology alerts/);
+  assert.match(html,/Sample<br>number-rule graph/);
+  assert.match(html,/Monthly counts and averages of the sample number rules/);
   assert.equal((html.match(/data-chart-action="select-pressure-month"/g)||[]).length,60);
   assert.equal((html.match(/data-pressure-index="/g)||[]).length,60);
   assert.doesNotMatch(html,/class="histogram-row"|overall-compatibility-graph|Overall compatibility ·/,'the original green compatibility histogram must not be rendered');
   assert.match(html,/class="score-cell"/,'existing per-person compatibility bars remain intact');
   assert.match(html,/<thead><tr class="company-pressure-row"/,'new pressure chart remains the first graph above the timeline');
-  assert.match(html,/People Under Pressure/);
+  assert.match(html,/Sample month readings/);
 });
 
 test('month selection, graph metrics, and year navigation remain connected to the overview',()=>{
@@ -122,7 +122,7 @@ test('month selection, graph metrics, and year navigation remain connected to th
   assert.match(host.innerHTML,/data-pressure-index="10"[^>]*aria-label=/);
   assert.match(host.innerHTML,/data-pressure-index="10"[^>]*aria-pressed="true"/);
   change('data-chart-pressure-metric','redCount');
-  assert.match(host.innerHTML,/Red-alert people/);
+  assert.match(host.innerHTML,/Sample charts with red rules/);
   action('pressure-later');
   assert.match(host.innerHTML,/data-chart-action="pressure-earlier"/);
   assert.match(host.innerHTML,/data-chart-action="select-pressure-month"/);
@@ -134,7 +134,7 @@ test('People Under Pressure filters and month picker display individual model re
   assert.match(host.innerHTML,/class="pressure-focus"/);
   assert.match(host.innerHTML,/data-chart-pressure-period/);
   assert.match(host.innerHTML,/data-chart-pressure-filter/);
-  assert.match(host.innerHTML,/Calculation coverage/);
+  assert.match(host.innerHTML,/Sample charts with values/);
   change('data-chart-pressure-filter','all');
   assert.match(host.innerHTML,/Oliver Lewis/);
   assert.match(host.innerHTML,/Amelia Morgan/);
@@ -161,10 +161,10 @@ test('individual monthly pressure display shows a percentage and exact formula b
   const {host,action,change}=setup();
   action('select-pressure-month',{pressureIndex:'30'});
   change('data-chart-pressure-filter','all');
-  assert.ok(host.innerHTML.includes('Pressure %'));
+  assert.ok(host.innerHTML.includes('Rule weight (sample %)'));
   assert.ok(host.innerHTML.includes('pressure-person-score'));
   assert.ok(host.innerHTML.includes('pressure-person-track'));
-  assert.ok(host.innerHTML.includes('Red = active PM/PME/MCOM warning sources'));
+  assert.ok(host.innerHTML.includes('Red rule weight = matching monthly formulas'));
   assert.ok(!host.innerHTML.includes('100/100'));
   assert.ok(host.innerHTML.includes('pressure-person-track'), 'at least one modeled percent must be rendered');
 });
@@ -180,9 +180,9 @@ test('flagged-person name opens report for selected month instead of opening the
   assert.ok(dialogs.length>0,'the selected person must open a modal');
   const html=dialogs.at(-1);
   assert.ok(html.includes('flagged-month-report'),'a monthly written report must be shown');
-  assert.ok(html.includes('Why this month was flagged'));
-  assert.ok(html.includes('What the percentage means'));
-  assert.ok(html.includes('Annual background from the existing report'));
+  assert.ok(html.includes('Why these numbers are highlighted'));
+  assert.ok(html.includes('How this model percentage is calculated'));
+  assert.ok(html.includes('Saved yearly reflection topics'));
   assert.ok(!html.includes('personal-chart-viewport'),'the chart must not be the default view');
   assert.ok(html.includes('data-chart-action="chart"'),'the chart remains optional');
   assert.ok(html.includes('data-chart-action="report"'),'the full person report remains optional');
@@ -196,11 +196,24 @@ test('Company Report button opens the selected-month leadership report without c
   assert.ok(dialogs.length>0);
   const html=dialogs.at(-1);
   assert.ok(html.includes('company-report'));
-  assert.ok(html.includes('Company Pattern Report'));
+  assert.ok(html.includes('Sample chart summary'));
   assert.ok(html.includes('October 2025'));
-  assert.ok(html.includes('Print / Save as PDF'));
-  assert.ok(html.includes('Red and yellow'));
-  assert.ok(html.includes('Pattern pressure over time'));
-  assert.ok(html.includes('Reporting breakdown'));
+  assert.ok(html.includes('Print sample summary / Save PDF'));
+  assert.ok(html.includes('Both number rules'));
+  assert.ok(html.includes('Number-rule average by month'));
+  assert.ok(html.includes('Numbers by month'));
   assert.ok(!html.includes('personal-chart-viewport'));
+});
+
+test('sample timeline has explicit full and selected-month reading buttons with the correct destinations',()=>{
+  const {host,action,change,dialogs}=setup();
+  change('data-chart-review-period','21');
+  const selectedDate=new Date(new Date().getFullYear()-1,9,1).toLocaleDateString('en',{month:'long',year:'numeric'});
+  assert.match(host.innerHTML,/data-chart-action="report" data-person="staff-b"[^>]*>Read full sample report<\/button>/);
+  assert.ok(host.innerHTML.includes('Read '+selectedDate+' report</button>'));
+  action('report',{person:'staff-b'});
+  assert.ok(dialogs.at(-1).includes('person-report'));
+  action('open-pressure-report',{person:'staff-b'});
+  assert.ok(dialogs.at(-1).includes('flagged-month-report'));
+  assert.ok(dialogs.at(-1).includes(selectedDate));
 });

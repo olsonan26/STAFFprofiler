@@ -25,7 +25,7 @@ test('chart text colors exactly match the LFS screen palette',()=>{
 
 test('sheet restores identity, 30-year, 36-month and 80-year sections in source order',()=>{
   const calc=buildTimelineChart(person,2026),html=renderTimelineSheet(calc,{selectedMonth:10,date:'03/10/2026'});
-  const titles=['Chart identity and birth calculations','Yearly Timeline — Personal Cycles','Yearly / Monthly Timeline Summary','Sequence Timeline — Extended Cycles'];
+  const titles=['Name and birth-date number calculations','Year-by-year number chart','Year and month number chart','Longer chart · Ages'];
   titles.forEach((title,index)=>assert.ok(html.indexOf(title)> (index?html.indexOf(titles[index-1]):-1)));
   assert.equal(calc.focusAge,56);assert.equal(calc.yearly.start,42);assert.equal(calc.extended.start,16);
   assert.equal(calc.yearly.states.length,30);assert.equal(calc.extended.states.length,80);
@@ -67,13 +67,13 @@ test('birth-year and last selectable year keep complete sequences with no invent
     assert.equal(calc.yearly.states.length,30);assert.equal(calc.extended.states.length,80);
     assert.ok(calc.extended.states.every(Boolean));
     assert.equal(calc.focus.calendarYear,focusYear);
-    assert.ok(renderTimelineSheet(calc).includes('Complete Lettrology chart report'));
+    assert.ok(renderTimelineSheet(calc).includes('Full symbolic sample number chart'));
   }
   const calc=buildTimelineChart(person,1970),html=renderTimelineSheet(calc);
   assert.equal(calc.yearly.names[0][0],' ','source name cycles begin with a birth placeholder');
   assert.equal(calc.monthly[0].months.length,0);
   const rows=rowData(html.match(/<section class="print-month-section"[\s\S]*?<\/section>/)[0]);
   assert.equal(rows.find(row=>row.label==='PYE').values.slice(0,12),'.'.repeat(12));
-  assert.match(html,/Before birth/);
+  assert.match(html,/Before the birth year/);
   assert.throws(()=>buildTimelineChart(person,1969));assert.throws(()=>buildTimelineChart(person,2225));
 });

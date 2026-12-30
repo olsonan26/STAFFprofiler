@@ -56,6 +56,6 @@ test('marker cards escape names and keep interpretation separate from work outco
   const calc={identity:{year:2000},report:{names:['<Ann>','Smith'],getYearSet:()=>({names:['A','S']})},years:[{calendarYear:2026,ess:{trail:[11,2]},py:{trail:[4]}}]};
   const html=renderAnnualMarkers(annualMarkers(calc,2026),s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;'));
   assert.match(html,/&lt;Ann&gt;/);assert.doesNotMatch(html,/<Ann>/);
-  assert.match(html,/First \+ surname A\/J\/S/);
-  assert.match(html,/do not establish productivity, distress, or plans to leave/);
+  assert.match(html,/A, J or S in first and last name cycles/);
+  assert.match(html,/cannot tell you how someone is doing, what they plan, or whether they need support/);
 });

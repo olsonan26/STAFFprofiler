@@ -50,7 +50,7 @@ test('all 941 reference entries render every complete corrected paragraph and re
     assert.deepEqual(Object.keys(index),Object.keys(catalogue.DESCRIPTION_INDEX[category]));
     for(const [number,id] of Object.entries(index)){
       const html=renderDescriptionLibrary(category,Number(number),esc);
-      assert.ok(html.includes('Complete original interpretations for general reference.'));
+      assert.ok(html.includes('Choose a topic and number to see its saved wording.'));
       for(const paragraph of paragraphs(catalogue.FULL_DESCRIPTION_TEXTS[id]))assert.ok(html.includes(esc(paragraph.trim())),`${category} ${number}: paragraph omitted`);
       checkVoice(catalogue.FULL_DESCRIPTION_TEXTS[id],`${category} ${number}`);
       count++;
@@ -81,7 +81,7 @@ test('personal, annual, monthly and printable reports share the corrected narrat
     const calculation=buildPersonChart(person,year,0);
     for(let monthIndex=0;monthIndex<12;monthIndex++){
       const signal=personMonthlyPressure({annual:calculation.focus,month:calculation.focus.months[monthIndex],birthMonth:calculation.identity.month,monthIndex,personId:person.id});
-      const monthly=renderFlaggedMonthReport(buildFlaggedMonthReport(person,{year,monthIndex},signal),esc);
+      const monthly=renderFlaggedMonthReport(buildFlaggedMonthReport(person,{year,monthIndex},signal),esc,{canVerifyTimeline:true});
       for(const section of report.sections.filter(s=>s.annual))for(const p of paragraphs(section.description.text))assert.ok(monthly.includes(esc(p.trim())));
     }
   }
